@@ -14,6 +14,7 @@ import { isMugInsideProduct } from '@/lib/products/drinkware-product-options';
 import { isDarkShirtColor } from '@/lib/products/design-overlay';
 import { getPrintAreaCenter } from '@/lib/products/print-area';
 import { getCatalogYourDesignPlaceholder } from '@/lib/products/product-catalog-preview-design';
+import { isUploadOnlyProduct } from '@/lib/products/upload-only-products';
 import { useStableImageSrc } from '@/hooks/useStableImageSrc';
 import { cn } from '@/lib/utils';
 
@@ -36,7 +37,7 @@ function YourDesignPlaceholderOverlay({
 }) {
   const t = useTranslations('products.card');
   const placement = getCatalogYourDesignPlaceholder(product);
-  if (isMugInsideProduct(product.id)) return null;
+  if (isMugInsideProduct(product.id) || isUploadOnlyProduct(product)) return null;
 
   const { x, y } = getYourDesignPlaceholderCenter(product);
   const dark = placement?.onLightSurface ? false : isDarkShirtColor(color);

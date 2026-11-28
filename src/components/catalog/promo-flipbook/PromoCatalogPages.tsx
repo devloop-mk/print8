@@ -218,7 +218,10 @@ const INFO_BLOCKS = [
   { title: 'customTitle', body: 'custom' },
   { title: 'embroideryTitle', body: 'embroidery' },
   { title: 'sizesTitle', body: 'sizes' },
-  { title: 'combineTitle', body: 'combine' },
+  {
+    title: 'printingMethodTitle',
+    bodies: ['printingMethod1', 'printingMethod2', 'printingMethod3'],
+  },
 ] as const;
 
 function InfoPage({ pageNumber }: { pageNumber: number }) {
@@ -240,7 +243,13 @@ function InfoPage({ pageNumber }: { pageNumber: number }) {
               <h3 className="promo-info-heading font-display">
                 {t(`info.${block.title}`)}
               </h3>
-              <p>{t(`info.${block.body}`)}</p>
+              {'bodies' in block ? (
+                block.bodies.map((bodyKey) => (
+                  <p key={bodyKey}>{t(`info.${bodyKey}`)}</p>
+                ))
+              ) : (
+                <p>{t(`info.${block.body}`)}</p>
+              )}
               {'extra' in block ? (
                 <p className="promo-info-example">{t(`info.${block.extra}`)}</p>
               ) : null}

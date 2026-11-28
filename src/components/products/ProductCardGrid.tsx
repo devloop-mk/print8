@@ -121,21 +121,18 @@ function ProductCardGridItem({
               />
             </p>
 
-            <div
-              className={cn(
-                'mt-3 flex flex-wrap items-center',
-                isCompactCard ? 'gap-1' : 'gap-1.5',
-              )}
-            >
-              <span className={cn('badge-brand', badgeClass)}>
-                {t('card.customOption')}
-              </span>
-              {offering.hasPremade ? (
+            {offering.hasPremade ? (
+              <div
+                className={cn(
+                  'mt-3 flex flex-wrap items-center',
+                  isCompactCard ? 'gap-1' : 'gap-1.5',
+                )}
+              >
                 <span className={cn('badge-sharp', badgeClass)}>
                   {formatReadyDesignsLabel(offering.premadeCount, t)}
                 </span>
-              ) : null}
-            </div>
+              </div>
+            ) : null}
 
             <div
               className="mt-3 flex min-h-[2.625rem] flex-wrap gap-1.5"

@@ -47,8 +47,10 @@
       "embroidery": "Embroidery on hoodies, sweatshirts and t-shirts. Special offer, by specification. Request a quote.",
       "sizesTitle": "Sizes",
       "sizes": "Hoodies and t-shirts from 4XL to 6XL available on order. The price differs from the standard size.",
-      "combineTitle": "Mixed orders",
-      "combine": "Combining different products in a larger quantity — the discount is calculated on request."
+      "printingMethodTitle": "Printing method",
+      "printingMethod1": "Mugs, jugs, microfiber cloths, glass bottles with soft sleeves, and MDF keychains are printed using sublimation.",
+      "printingMethod2": "Pens, lighters, notebooks and umbrellas are typically screen printed, with up to two colours — except single-colour pens. Full-colour UV printing is also available on these items; please request a separate quote.",
+      "printingMethod3": "T-shirts, sweatshirts and hoodies are printed with DTF (full colour), screen print in 3–4 colours, and embroidery on request."
     },
     "contentsLines": {
       "info": "Notes",
@@ -293,6 +295,42 @@
           "Minimum order 100 pieces"
         ]
       },
+      "pen2001": {
+        "name": "Plastic pen 3",
+        "specs": [
+          "Plastic pen",
+          "Blue, white, orange, red and black",
+          "Screen printing in one color",
+          "Minimum order 100 pieces"
+        ]
+      },
+      "penBay": {
+        "name": "Plastic pen 4",
+        "specs": [
+          "Plastic pen 135 × 11 mm",
+          "Magenta, gray, blue, white and petrol green",
+          "Screen printing in one color",
+          "Minimum order 100 pieces"
+        ]
+      },
+      "penStoneBridge": {
+        "name": "Biodegradable pen 1",
+        "specs": [
+          "Biodegradable pen · paper and wheat straw",
+          "Violet, pink, orange, green, yellow, black, royal blue, red, natural and white",
+          "Screen printing in one color",
+          "Minimum order 100 pieces"
+        ]
+      },
+      "penAlfaEco": {
+        "name": "Biodegradable pen 2",
+        "specs": [
+          "Biodegradable pen 138 × 10.5 mm",
+          "Azure blue, yellow, green, natural, white, red and black",
+          "Screen printing in one color",
+          "Minimum order 100 pieces"
+        ]
+      },
       "keyCr18": {
         "name": "PVC slim keychain",
         "specs": [
@@ -452,6 +490,25 @@
           "Print area 220 × 150 mm"
         ]
       },
+      "bagLexa": {
+        "name": "LEXA paper bag 25×32×10 cm",
+        "specs": [
+          "Paper bag with gusset base",
+          "White, blue, red and black",
+          "Screen printing in one or two colors",
+          "Minimum order 100 pieces"
+        ]
+      },
+      "chadorClassicWood": {
+        "name": "Classic umbrella with wooden handle",
+        "specs": [
+          "Auto open, 8 panels · 103 × 89 cm",
+          "Polyester canopy, wooden handle",
+          "White, black and red",
+          "Full-colour sublimation on white only",
+          "Minimum order 10 pieces"
+        ]
+      },
       "notebookA4": {
         "name": "Spiral notebook A4",
         "specs": [
@@ -514,6 +571,15 @@
           "Format B5 · hardcover",
           "120 sheets · lined white paper",
           "Green, natural, gray, white, navy and black",
+          "Screen printing in one or two colors",
+          "Minimum order 50 pieces"
+        ]
+      },
+      "notebookOrganic": {
+        "name": "ORGANIC notepad",
+        "specs": [
+          "Spiral, elastic band and paper pen · 100 × 145 × 8 mm",
+          "Green, blue and red",
           "Screen printing in one or two colors",
           "Minimum order 50 pieces"
         ]
@@ -844,6 +910,15 @@
         "specs": [
           "Desk calendar",
           "12 months"
+        ]
+      },
+      "calPyramid": {
+        "name": "Pyramid desk calendar",
+        "specs": [
+          "Desk calendar · triangular tent fold",
+          "Coated 300 gsm · A4 format",
+          "12 months · print with your design or artwork",
+          "Minimum order 50 pieces"
         ]
       }
     }

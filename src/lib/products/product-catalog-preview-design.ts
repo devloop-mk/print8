@@ -35,6 +35,8 @@ const CATALOG_YOUR_DESIGN_PLACEHOLDER: Record<
   'mug-magic-matte': { x: 60, y: 47 },
   // Full-zip — print sits on the left chest, clear of the zipper and pockets.
   'hoodie-full-zip': { x: 42, y: 44, compact: true },
+  // Kangaroo pocket — default print-area center sits on the pocket; nudge up on catalog cards.
+  'hoodie-basic': { x: 50, y: 52 },
 };
 
 export function getCatalogYourDesignPlaceholder(

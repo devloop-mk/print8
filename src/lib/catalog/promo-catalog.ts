@@ -121,6 +121,31 @@ const PRICE_NOTEBOOK_HELSINKI = breaks([
   ['50–100', 250],
   ['100+', 230],
 ]);
+const PRICE_PEN_2001 = breaks([
+  ['100–200', 19],
+  ['200–300', 17.5],
+  ['300+', 16],
+]);
+const PRICE_PEN_BAY = breaks([
+  ['100–200', 38],
+  ['200–300', 36.5],
+  ['300+', 35],
+]);
+const PRICE_PEN_STONE_BRIDGE = breaks([
+  ['100–200', 19],
+  ['200–300', 17.5],
+  ['300+', 16],
+]);
+const PRICE_NOTEBOOK_ORGANIC = breaks([
+  ['50–100', 110],
+  ['100+', 90],
+]);
+const PRICE_BAG_LEXA = breaks([['100+', 40]]);
+const PRICE_CHADOR_CLASSIC_WOOD = breaks([
+  ['10–30', 350],
+  ['30–50', 320],
+  ['50+', 280],
+]);
 const NOTEBOOK_SPIRAL_SWATCHES = ['#ffffff', '#111111'];
 const PRICE_MUG_WHITE = breaks([
   ['1–10', 280],
@@ -186,6 +211,10 @@ const CAL_CLASSIC_METAL = breaks([
   ['30–50', 90],
   ['50–100', 80],
   ['100+', 70],
+]);
+const CAL_PYRAMID = breaks([
+  ['50–100', 40],
+  ['100+', 30],
 ]);
 const CAL_ORTHODOX_SIXTH = breaks([
   ['30–50', 80],
@@ -413,6 +442,41 @@ const PROMO_CATALOG_PRODUCTS_RAW: PromoCatalogProduct[] = [
     ]),
     ['#a855f7', '#9ca3af', '#f4f4f5', '#1e3a8a', '#111111'],
   ),
+  merchProduct('pen2001', 'pen-2001.jpg', PRICE_PEN_2001, [
+    '#e87420',
+    '#2563eb',
+    '#f4f4f5',
+    '#dc2626',
+    '#111111',
+  ]),
+  merchProduct('penBay', 'pen-bay.jpg', PRICE_PEN_BAY, [
+    '#2563eb',
+    '#c026d3',
+    '#9ca3af',
+    '#f4f4f5',
+    '#0f766e',
+  ]),
+  merchProduct('penStoneBridge', 'pen-stone-bridge.jpg', PRICE_PEN_STONE_BRIDGE, [
+    '#7c3aed',
+    '#fbcfe8',
+    '#ea580c',
+    '#16a34a',
+    '#facc15',
+    '#111111',
+    '#1d4ed8',
+    '#dc2626',
+    '#d6c7a8',
+    '#f4f4f5',
+  ]),
+  merchProduct('penAlfaEco', 'pen-alfa-eco.jpg', PRICE_PEN_2001, [
+    '#38bdf8',
+    '#facc15',
+    '#22c55e',
+    '#d6c7a8',
+    '#f4f4f5',
+    '#dc2626',
+    '#111111',
+  ]),
   merchProduct(
     'keyHouse',
     'key-house.jpg',
@@ -527,6 +591,18 @@ const PROMO_CATALOG_PRODUCTS_RAW: PromoCatalogProduct[] = [
     ),
     href: '/products/bag-naturella-natural',
   },
+  merchProduct('bagLexa', 'bag-lexa.jpg', PRICE_BAG_LEXA, [
+    '#f4f4f5',
+    '#2563eb',
+    '#dc2626',
+    '#111111',
+  ]),
+  merchProduct(
+    'chadorClassicWood',
+    'chador-classic-wood.jpg',
+    PRICE_CHADOR_CLASSIC_WOOD,
+    ['#f4f4f5', '#111111', '#dc2626'],
+  ),
   merchProduct(
     'bottleAlu600',
     'bottle-alu-600.jpg?v=2',
@@ -631,6 +707,11 @@ const PROMO_CATALOG_PRODUCTS_RAW: PromoCatalogProduct[] = [
     '#f2f2f2',
     '#2a3148',
     '#161616',
+  ]),
+  merchProduct('notebookOrganic', 'notebook-organic.jpg', PRICE_NOTEBOOK_ORGANIC, [
+    '#16a34a',
+    '#2563eb',
+    '#dc2626',
   ]),
   {
     ...calendarProduct('calTrodelen', 'trodelen', 1, breaks([
@@ -868,6 +949,10 @@ const PROMO_CATALOG_PRODUCTS_RAW: PromoCatalogProduct[] = [
       `${CAL_IMG}/desk-orthodox/12.jpg?v=icons`,
     ],
   },
+  {
+    ...calendarProduct('calPyramid', 'pyramid', 1, CAL_PYRAMID),
+    image: `${CAL_IMG}/pyramid/hero.jpg?v=p8`,
+  },
 ];
 
 export const PROMO_CATALOG_PRODUCTS: PromoCatalogProduct[] =
@@ -916,6 +1001,8 @@ const MERCH_IDS = [
   'bottleAlu400',
   'towelPure',
   'bagNaturella',
+  'bagLexa',
+  'chadorClassicWood',
   'notebookA4',
   'notebookA5',
   'notebookForest',
@@ -923,10 +1010,15 @@ const MERCH_IDS = [
   'notebookGratz',
   'notebookNoteA5',
   'notebookHelsinki',
+  'notebookOrganic',
   'armada',
   'oggi',
   'alfa',
   'twister',
+  'pen2001',
+  'penBay',
+  'penStoneBridge',
+  'penAlfaEco',
   'lighterUnilite',
   'lighterMavrovo',
   'lighterFresh',
@@ -947,7 +1039,15 @@ export const MERCH_TOC_GROUPS = [
   },
   {
     key: 'merchBottles',
-    ids: ['bottleRaise', 'bottleAlu600', 'bottleAlu400', 'towelPure', 'bagNaturella'],
+    ids: [
+      'bottleRaise',
+      'bottleAlu600',
+      'bottleAlu400',
+      'towelPure',
+      'bagNaturella',
+      'bagLexa',
+      'chadorClassicWood',
+    ],
   },
   {
     key: 'merchNotebooks',
@@ -959,6 +1059,7 @@ export const MERCH_TOC_GROUPS = [
       'notebookGratz',
       'notebookNoteA5',
       'notebookHelsinki',
+      'notebookOrganic',
     ],
   },
   {
@@ -968,6 +1069,10 @@ export const MERCH_TOC_GROUPS = [
       'oggi',
       'alfa',
       'twister',
+      'pen2001',
+      'penBay',
+      'penStoneBridge',
+      'penAlfaEco',
       'lighterUnilite',
       'lighterMavrovo',
       'lighterFresh',
@@ -1000,7 +1105,8 @@ const CALENDAR_PAGE_GROUPS: string[][] = [
   ['calPocketOrthodox'],
   ['calLandscape6'],
   ['calLandscape4', 'calLandscapeWave'],
-  ['calSpiralLandscape', 'calDeskLandscape'],
+  ['calSpiralLandscape'],
+  ['calDeskLandscape', 'calPyramid'],
   ['calPocketLandscape'],
   ['calMosques'],
   ['calChurchesWave'],
@@ -1045,6 +1151,7 @@ export const CALENDAR_TOC_GROUPS = [
       'calLandscapeWave',
       'calSpiralLandscape',
       'calDeskLandscape',
+      'calPyramid',
       'calPocketLandscape',
     ],
   },
@@ -1105,10 +1212,11 @@ const MERCH_PAGE_GROUPS_DENSE: string[][] = [
   ['bluzonZipHood', 'bluzonQuarterZip'],
   ['polarZip', 'polarQuarterZip', 'polarVest'],
   ['bottleRaise', 'bottleAlu600', 'bottleAlu400', 'towelPure'],
-  ['bagNaturella'],
+  ['bagNaturella', 'bagLexa', 'chadorClassicWood'],
   ['notebookA4', 'notebookA5', 'notebookForest', 'notebookMini'],
-  ['notebookGratz', 'notebookNoteA5', 'notebookHelsinki'],
+  ['notebookGratz', 'notebookNoteA5', 'notebookHelsinki', 'notebookOrganic'],
   ['armada', 'oggi', 'alfa', 'twister'],
+  ['pen2001', 'penBay', 'penStoneBridge', 'penAlfaEco'],
   ['lighterUnilite', 'lighterMavrovo', 'lighterFresh'],
   ['keyHouse', 'keyCircle', 'keyCk40', 'keyHeart'],
   ['keyCf40', 'keyHbRound', 'keyHbSquare', 'keyHbOval'],
