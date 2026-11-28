@@ -951,7 +951,7 @@ const PROMO_CATALOG_PRODUCTS_RAW: PromoCatalogProduct[] = [
   },
   {
     ...calendarProduct('calPyramid', 'pyramid', 1, CAL_PYRAMID),
-    image: `${CAL_IMG}/pyramid/hero.jpg?v=p8`,
+    image: `${CAL_IMG}/pyramid/hero.jpg?v=p8logo`,
   },
 ];
 
@@ -962,11 +962,11 @@ export const PROMO_CATALOG_PRODUCTS: PromoCatalogProduct[] =
   }));
 
 export const PROMO_CATALOG_COVER_IMAGES = [
-  withLogoCache(`${MERCH_IMG}/mug-classic-p8.jpg?v=p8n`, 'classic'),
+  withLogoCache(`${MERCH_IMG}/mug-cork-lid-p8.jpg?v=p8n`, 'corkLid'),
   `${CAL_IMG}/classic-metal/hero.jpg?v=a4h`,
-  `${MERCH_IMG}/armada.jpg?v=p8`,
-  `${CAL_IMG}/landscape-4/hero.png?v=p8`,
-  withLogoCache(`${MERCH_IMG}/key-heart.jpg?v=p8n`, 'keyHeart'),
+  withLogoCache(`${MERCH_IMG}/pen-alfa-eco.jpg?v=p8n`, 'penAlfaEco'),
+  withLogoCache(`${MERCH_IMG}/notebook-spiral.jpg?v=p8n`, 'notebookA4'),
+  withLogoCache(`${MERCH_IMG}/key-circle.jpg?v=p8n`, 'keyCircle'),
   `${CAL_IMG}/desk-landscape/hero.jpg?v=tent3d`,
 ] as const;
 
@@ -1095,9 +1095,9 @@ export const MERCH_TOC_GROUPS = [
 
 /** All densities: at most 2 calendars per page (promo-cal-page--one|two). */
 const CALENDAR_PAGE_GROUPS: string[][] = [
-  ['calTrodelen'],
-  ['calTrodelenRed'],
-  ['calClassicPlastic', 'calClassicMetal'],
+  ['calClassicPlastic'],
+  ['calClassicMetal'],
+  ['calTrodelen', 'calTrodelenRed'],
   ['calOrthodox6'],
   ['calOrthodox4', 'calRedOrthodox'],
   ['calSmallOrthodox', 'calNarrowOrthodox'],
@@ -1119,16 +1119,16 @@ const CALENDAR_PAGE_GROUPS: string[][] = [
 
 export const CALENDAR_TOC_GROUPS = [
   {
+    key: 'calClassic',
+    ids: ['calClassicPlastic', 'calClassicMetal'],
+  },
+  {
     key: 'calTrodelen',
     ids: ['calTrodelen'],
   },
   {
     key: 'calTrodelenRed',
     ids: ['calTrodelenRed'],
-  },
-  {
-    key: 'calClassic',
-    ids: ['calClassicPlastic', 'calClassicMetal'],
   },
   {
     key: 'calChurch',
