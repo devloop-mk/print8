@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, Printer, X } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { PageFlip } from 'page-flip/dist/js/page-flip.module.js';
 import { Link } from '@/i18n/navigation';
 import { Logo } from '@/components/brand/Logo';
@@ -348,6 +348,7 @@ function CatalogPageJump({
 
 export function PromoFlipbook() {
   const t = useTranslations('promoCatalog');
+  const locale = useLocale();
   const shellRef = useRef<HTMLDivElement>(null);
   const sourceRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -513,7 +514,7 @@ export function PromoFlipbook() {
       flipRef.current = null;
       stage.replaceChildren();
     };
-  }, [compact, pages]);
+  }, [compact, pages, locale]);
 
   const go = useCallback((delta: number) => {
     const book = flipRef.current;
@@ -573,7 +574,7 @@ export function PromoFlipbook() {
       ref={shellRef}
       className="promo-catalog-shell flex h-dvh min-h-0 min-w-0 flex-col overflow-hidden bg-[#d5dde3]"
     >
-      <header className="promo-catalog-chrome promo-catalog-header flex items-center justify-between gap-3 border-b border-black/5 bg-white/80 px-4 py-2.5 backdrop-blur">
+      <header className="promo-catalog-chrome promo-catalog-header relative z-[60] flex items-center justify-between gap-3 border-b border-black/5 bg-white/80 px-4 py-2.5 backdrop-blur">
         <Link href="/" className="flex items-center gap-2">
           <Logo className="h-7 w-auto" />
         </Link>

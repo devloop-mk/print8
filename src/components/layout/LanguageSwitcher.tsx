@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Check, ChevronDown } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/navigation';
@@ -26,6 +27,9 @@ export function LanguageSwitcher({
   const t = useTranslations('nav');
   const locale = useLocale() as Locale;
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const query = searchParams.toString();
+  const localeHref = query ? (`${pathname}?${query}` as const) : pathname;
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
@@ -61,7 +65,7 @@ export function LanguageSwitcher({
           return (
             <li key={loc}>
               <Link
-                href={pathname}
+                href={localeHref}
                 locale={loc}
                 onClick={onLocaleChange}
                 className={cn(
@@ -124,7 +128,7 @@ export function LanguageSwitcher({
             return (
               <li key={loc} role="option" aria-selected={selected}>
                 <Link
-                  href={pathname}
+                  href={localeHref}
                   locale={loc}
                   title={t(`languages.${loc}`)}
                   aria-label={t(`languages.${loc}`)}
