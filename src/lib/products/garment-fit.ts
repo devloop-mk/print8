@@ -165,7 +165,7 @@ export function resolveDesignProduct(
         .map((id) => products.find((product) => product.id === resolveProductId(id)))
         .filter(
           (product): product is Product =>
-            Boolean(product) &&
+            product != null &&
             product.type === 't-shirt' &&
             premadeDesignAppliesToProduct(design, product),
         );
