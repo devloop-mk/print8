@@ -56,7 +56,6 @@ export const christmasGiftPackTemplates: ProductDesignTemplate[] = [
   christmasGift('xmas-hoodie-joy', '14-sreka-e-kolede.png', 'Среќа е Коледе', 'Joy is Kolede', 'hoodie', 'hoodie-basic', HOODIE, '#ffffff'),
   christmasGift('xmas-mug-merry', '01-merry-gingerbread-girl.png', 'Merry', 'Merry', 'mug', 'mug-classic', MUG, '#ffffff'),
   christmasGift('xmas-mug-all-i-need', '03-all-i-need-is.png', 'Сè што ми треба', 'All I need is', 'mug', 'mug-classic', MUG, '#ffffff'),
-  christmasGift('xmas-mug-nina', '04-nina-santa-hat.png', 'Нина', 'Nina', 'mug', 'mug-classic', MUG_WIDE, '#ffffff'),
   christmasGift('xmas-mug-vasil', '05-vasil-santa-hat.png', 'Васил', 'Vasil', 'mug', 'mug-classic', MUG_WIDE, '#ffffff'),
   christmasGift('xmas-mug-tkr', '09-tkr-tkr-kolede.png', 'Ткр ткр Коледе', 'Tkr tkr Kolede', 'mug', 'mug-classic', MUG, '#ffffff'),
   christmasGift('xmas-bag-jana', '15-koledarska-torba-jana.png', 'Коледарска торба на Јана', "Jana's caroling bag", 'bag', 'bag-naturella-natural', BAG, '#E8DCC8'),

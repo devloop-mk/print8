@@ -55,7 +55,13 @@ export const TSHIRT_PRINT_PACKAGES = [
 export type TshirtPrintPackage = (typeof TSHIRT_PRINT_PACKAGES)[number];
 
 /** Garment-only (no print). Catalog “from” uses front-small, not this. */
-export const TSHIRT_BLANK_PRICE = 350;
+export const TSHIRT_BLANK_PRICE = 550;
+
+/**
+ * Garment base for back-only packages (MKD). Front tiers are absolute prices;
+ * raising {@link TSHIRT_BLANK_PRICE} must not move back-only totals.
+ */
+export const TSHIRT_BACK_ONLY_GARMENT_BASE = 350;
 
 /** Front print tiers (MKD) — mal / sredno / golemo logo (cenovnik v24). */
 export const TSHIRT_FRONT_TIER_PRICES: Record<PrintTier, number> = {
@@ -77,9 +83,12 @@ export const TSHIRT_PRINT_PACKAGE_PRICES: Record<TshirtPrintPackage, number> = {
   'front-small': TSHIRT_FRONT_TIER_PRICES.small,
   'front-medium': TSHIRT_FRONT_TIER_PRICES.medium,
   'front-large': TSHIRT_FRONT_TIER_PRICES.large,
-  'back-small': TSHIRT_BLANK_PRICE + TSHIRT_BACK_PRINT_SURCHARGE.small,
-  'back-medium': TSHIRT_BLANK_PRICE + TSHIRT_BACK_PRINT_SURCHARGE.medium,
-  'back-large': TSHIRT_BLANK_PRICE + TSHIRT_BACK_PRINT_SURCHARGE.large,
+  'back-small':
+    TSHIRT_BACK_ONLY_GARMENT_BASE + TSHIRT_BACK_PRINT_SURCHARGE.small,
+  'back-medium':
+    TSHIRT_BACK_ONLY_GARMENT_BASE + TSHIRT_BACK_PRINT_SURCHARGE.medium,
+  'back-large':
+    TSHIRT_BACK_ONLY_GARMENT_BASE + TSHIRT_BACK_PRINT_SURCHARGE.large,
   'front-small-back-small':
     TSHIRT_FRONT_TIER_PRICES.small + TSHIRT_BACK_PRINT_SURCHARGE.small,
   'front-small-back-medium':
@@ -209,7 +218,8 @@ export function getTshirtUnitPrice(
   }
 
   if (backTier && pkg.startsWith('back-')) {
-    return blank + back[backTier];
+    const garmentBase = product?.tshirtPricing?.front ? blank : TSHIRT_BACK_ONLY_GARMENT_BASE;
+    return garmentBase + back[backTier];
   }
 
   if (pkg === 'front-back') {

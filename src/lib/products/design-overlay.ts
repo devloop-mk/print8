@@ -88,6 +88,31 @@ export function adjustClassicMugPhotoPlacement(
   };
 }
 
+/** Cork + sip-lid catalog photo (`mug-cork-lid-p8`) — handle on the right. */
+const MUG_CORK_LID_ID = 'mug-cork-lid';
+/** Display-only nudge for storefront cards/PDP; not applied in customizer/admin. */
+const MUG_CORK_LID_CATALOG_X_SHIFT = 5.5;
+const MUG_CORK_LID_CATALOG_Y_SHIFT = 3;
+
+/**
+ * Shift overlays on the cork-lid product photo mockup. Admin placement and the
+ * customizer unwrap/3D editor keep {@link resolveOverlayPlacementForSide} as-is.
+ */
+export function adjustMugCorkLidCatalogPhotoPlacement(
+  placement: OverlayPlacement,
+  productId: string | undefined,
+): OverlayPlacement {
+  if (productId !== MUG_CORK_LID_ID) return placement;
+
+  return {
+    scale: placement.scale,
+    position: {
+      x: roundPlacementCoord(placement.position.x - MUG_CORK_LID_CATALOG_X_SHIFT),
+      y: roundPlacementCoord(placement.position.y + MUG_CORK_LID_CATALOG_Y_SHIFT),
+    },
+  };
+}
+
 /**
  * Shared overlay layer look — cards, PDP, customizer, admin, and captures
  * must use the same positioning model (width % of mockup, no max-size caps).

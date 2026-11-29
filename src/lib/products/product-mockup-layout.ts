@@ -208,6 +208,7 @@ const BODYSUIT_MOCKUP_LAYOUT = createMockupLayout({
   printArea: BODYSUIT_PRINT_AREA_INSETS,
 });
 
+
 function createDrinkwareUnwrapLayout(type: 'mug' | 'cup' | 'thermos') {
   const unwrap = getDrinkwareUnwrapPrintInsets(type);
   return createMockupLayout({

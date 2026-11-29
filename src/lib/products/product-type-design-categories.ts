@@ -152,7 +152,7 @@ const TYPE_DESIGN_CATEGORIES: Partial<
     {
       id: 'christmas',
       href: PRODUCT_OFFERING_PATHS.christmasReadyDesigns,
-      previewDesignId: 'xmas-mug-nina',
+      previewDesignId: 'xmas-mug-merry',
     },
   ],
   bag: [

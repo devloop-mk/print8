@@ -29,10 +29,13 @@ export type NewsletterTemplate = {
   description: string;
   /** Optional full-width image under the header (site-relative path). */
   heroImagePath?: string;
-  /** File under public/ attached to every send of this template. */
-  attachment?: {
-    publicPath: string;
-    filename: string;
+  /**
+   * Per-recipient PDF download (R2 via /api/newsletter/catalog-pdf?token=…).
+   * Link stays valid after catalog updates on R2.
+   */
+  catalogPdfDownload?: {
+    ctaLabelMk: string;
+    ctaLabelEn: string;
   };
   mk: NewsletterTemplateLocaleCopy;
   en: NewsletterTemplateLocaleCopy;
@@ -44,11 +47,11 @@ export const NEWSLETTER_TEMPLATES: NewsletterTemplate[] = [
     label: 'Новогодишен каталог 2027',
     labelEn: 'New Year catalog 2027',
     description:
-      'Бизнис писмо за новогодишниот каталог. PDF каталогот се праќа како прилог.',
+      'Бизнис писмо за новогодишниот каталог. PDF през R2 и линк за преземање во е-маилот.',
     heroImagePath: '/email/newsletter-hero-v2.jpg',
-    attachment: {
-      publicPath: '/email/print8-katalog-2027.pdf',
-      filename: 'PRINT8-katalog-2027.pdf',
+    catalogPdfDownload: {
+      ctaLabelMk: 'Преземи PDF каталог',
+      ctaLabelEn: 'Download catalog (PDF)',
     },
     mk: {
       subject: 'PRINT8 | Новогодишен каталог – деловни подароци и брендирани производи',
@@ -62,7 +65,7 @@ export const NEWSLETTER_TEMPLATES: NewsletterTemplate[] = [
 
 Како млад бизнис, веруваме дека успешните соработки започнуваат со доверба, квалитет и посветеност. Секоја нова соработка за нас е поттик за понатамошен раст и развој.
 
-За Ваше полесно разгледување, каталогот е достапен на следниот линк, како и во PDF формат во прилог на оваа порака.
+За Ваше полесно разгледување, каталогот е достапен на веб-линкот подолу, а актуелниот PDF можете да го преземете со копчето „Преземи PDF каталог“. Линкот секогаш води кон најновата верзија на каталогот.
 
 Се надеваме дека во нашата понуда ќе пронајдете нешто соодветно за Вашите вработени, клиенти и деловни партнери.
 
@@ -89,7 +92,7 @@ We have prepared a varied offer of business gifts and promotional products – c
 
 As a young business, we believe successful partnerships start with trust, quality and dedication. Every new collaboration is an incentive for our further growth.
 
-For easier browsing, the catalog is available at the link below, and as a PDF attached to this message.
+For easier browsing, use the web link below; the PDF download button always serves the latest catalog version.
 
 We hope you will find something suitable for your employees, clients and business partners.
 

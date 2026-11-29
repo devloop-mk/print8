@@ -37,6 +37,10 @@ import {
   type TshirtContentFootprint,
   type TshirtPrintPackage,
 } from '@/lib/products/tshirt-print-pricing';
+import {
+  getBodysuitUnitPrice,
+  isBodysuitProduct,
+} from '@/lib/products/bodysuit-catalog';
 import { isHoodieProduct } from '@/lib/products/hoodie-catalog';
 import { getHoodieUnitPrice } from '@/lib/products/hoodie-pricing';
 
@@ -185,6 +189,9 @@ export function getPremadeDesignUnitPrice(
       size,
       getPremadePrintPackage(design, 'hoodie'),
     );
+  }
+  if (isBodysuitProduct(product)) {
+    return getBodysuitUnitPrice(product);
   }
   return product.basePrice;
 }

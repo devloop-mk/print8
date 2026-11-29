@@ -18,6 +18,7 @@ const PRODUCT_COLOR_KEYS: Record<string, string> = {
   '#b0b4b8': 'heatherGray',
   '#6b7280': 'gray',
   '#6b705c': 'olive',
+  '#3a3c1f': 'olive',
   '#e8dcc8': 'cream',
   '#d8c3a5': 'beige',
   '#7eb8da': 'lightBlue',

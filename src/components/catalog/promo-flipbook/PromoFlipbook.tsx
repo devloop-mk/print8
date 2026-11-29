@@ -1,7 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, Printer, X } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Printer,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { PageFlip } from 'page-flip/dist/js/page-flip.module.js';
 import { Link } from '@/i18n/navigation';
@@ -18,6 +26,13 @@ import {
 import { PromoCatalogPageView } from '@/components/catalog/promo-flipbook/PromoCatalogPages';
 import { fitPromoProductText } from '@/components/catalog/promo-flipbook/fitPromoProductText';
 import '@/components/catalog/promo-flipbook/promo-flipbook.css';
+import {
+  playPromoFlipbookPageTurnSound,
+  promoFlipbookSoundShouldPlayOnState,
+  readPromoFlipbookSoundEnabled,
+  warmupPromoFlipbookPageTurnSound,
+  writePromoFlipbookSoundEnabled,
+} from '@/lib/catalog/promo-flipbook-sound';
 
 type FlipPoint = { x: number; y: number };
 
@@ -360,11 +375,21 @@ export function PromoFlipbook() {
   const [ready, setReady] = useState(false);
   const [pageIndex, setPageIndex] = useState(0);
   const [pageCount, setPageCount] = useState(PROMO_CATALOG_PAGES_DENSE.length);
+  const [flipSoundOn, setFlipSoundOn] = useState(true);
+  const flipSoundOnRef = useRef(true);
   const compactMode = compact === true;
   const pages = compactMode
     ? PROMO_CATALOG_PAGES_COMPACT
     : PROMO_CATALOG_PAGES_DENSE;
   pageIndexRef.current = pageIndex;
+  flipSoundOnRef.current = flipSoundOn;
+
+  useEffect(() => {
+    const enabled = readPromoFlipbookSoundEnabled();
+    setFlipSoundOn(enabled);
+    flipSoundOnRef.current = enabled;
+    warmupPromoFlipbookPageTurnSound();
+  }, []);
 
   useEffect(() => {
     const query = window.matchMedia('(max-width: 860px)');
@@ -416,6 +441,7 @@ export function PromoFlipbook() {
     let resizeTimer = 0;
     let refitTimer = 0;
     let flipping = false;
+    const flipSoundEpoch = Date.now();
     const reducedFx =
       isMessengerInAppBrowser() || compact || prefersCoarsePointer();
     const setFlipping = (next: boolean) => {
@@ -470,8 +496,15 @@ export function PromoFlipbook() {
     }
 
     pageFlip.on('changeState', (event) => {
-      const busy = isPageFlipInMotion(String(event.data));
+      const state = String(event.data);
+      const busy = isPageFlipInMotion(state);
       setFlipping(busy);
+      if (
+        promoFlipbookSoundShouldPlayOnState(state) &&
+        Date.now() - flipSoundEpoch > 450
+      ) {
+        playPromoFlipbookPageTurnSound(flipSoundOnRef.current);
+      }
       if (!busy) requestAnimationFrame(refitIfIdle);
     });
 
@@ -521,6 +554,16 @@ export function PromoFlipbook() {
     if (!book) return;
     if (delta > 0) book.flipNext();
     else book.flipPrev();
+  }, []);
+
+  const toggleFlipSound = useCallback(() => {
+    setFlipSoundOn((prev) => {
+      const next = !prev;
+      writePromoFlipbookSoundEnabled(next);
+      flipSoundOnRef.current = next;
+      if (next) warmupPromoFlipbookPageTurnSound();
+      return next;
+    });
   }, []);
 
   const goToIndex = useCallback((index: number) => {
@@ -593,6 +636,20 @@ export function PromoFlipbook() {
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           <LanguageSwitcher flagsOnly className="shrink-0" />
+          <button
+            type="button"
+            onClick={toggleFlipSound}
+            className="inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent p-1.5 text-ink-600 hover:border-ink-200 hover:bg-white/80 hover:text-brand-700"
+            aria-pressed={flipSoundOn}
+            aria-label={flipSoundOn ? t('soundOn') : t('soundOff')}
+            title={flipSoundOn ? t('soundOn') : t('soundOff')}
+          >
+            {flipSoundOn ? (
+              <Volume2 className="h-4 w-4" aria-hidden />
+            ) : (
+              <VolumeX className="h-4 w-4" aria-hidden />
+            )}
+          </button>
           <button
             type="button"
             onClick={() => window.print()}

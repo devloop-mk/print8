@@ -232,6 +232,10 @@ import {
   type TshirtPrintPackage,
 } from '@/lib/products/tshirt-print-pricing';
 import {
+  getBodysuitUnitPrice,
+  isBodysuitProduct,
+} from '@/lib/products/bodysuit-catalog';
+import {
   isHoodieProduct,
   isWhiteHoodedKangaroo,
 } from '@/lib/products/hoodie-catalog';
@@ -1612,6 +1616,9 @@ export function ProductCustomizer({ type }: { type: ProductType }) {
     }
     if (isHoodieProduct(product)) {
       return getHoodieUnitPrice(product, size, printPackage);
+    }
+    if (isBodysuitProduct(product)) {
+      return getBodysuitUnitPrice(product);
     }
     return product.basePrice;
   }, [

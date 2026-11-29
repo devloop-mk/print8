@@ -24,6 +24,7 @@ import { DrinkwareDesignPreview3D } from '@/components/products/customizer/Drink
 import { resolveDesignPreviewColor } from '@/lib/products/design-applicable-colors';
 import {
   DESIGN_OVERLAY_LAYER_CLASS,
+  adjustMugCorkLidCatalogPhotoPlacement,
   getDesignOverlayLayerStyle,
   getDesignPreviewOverlayUrl,
   resolveOverlayPlacementForSide,
@@ -191,7 +192,7 @@ export function DesignTemplatePreview({
   side?: ProductSide;
   /** Grid/catalog cards disable 3D — too many WebGL contexts break previews. */
   allowDrinkware3d?: boolean;
-  /** Wrap drinkware: static 3D still when live WebGL is off. Defaults to auto. */
+  /** Wrap drinkware: static 3D still when live WebGL is off (opt-in only). */
   drinkwareCatalogCapture3d?: boolean;
   /** Catalog-card hover must match the plain product photo zoom. */
   mockupVariant?: MockupDisplayVariant;
@@ -201,7 +202,15 @@ export function DesignTemplatePreview({
   const previewColor = resolveDesignPreviewColor(design, product, color);
   const mockupSide = side ?? design.defaultSide ?? 'front';
   const sideConfig = resolveSideOverlayConfig(design, mockupSide);
-  const placement = resolveOverlayPlacementForSide(design, mockupSide, product);
+  const basePlacement = resolveOverlayPlacementForSide(
+    design,
+    mockupSide,
+    product,
+  );
+  const placement =
+    mockupVariant === 'customizer'
+      ? basePlacement
+      : adjustMugCorkLidCatalogPhotoPlacement(basePlacement, product.id);
   const shirtMockup = getProductMockup(product, previewColor, mockupSide);
   const previewOverlay = getDesignPreviewOverlayUrl(
     {
@@ -218,8 +227,7 @@ export function DesignTemplatePreview({
     isOverlayDesignTemplate(design) &&
     shouldUseDrinkware3DDesignPreview(product, shirtMockup, placement);
   const useDrinkwareWrap3D = allowDrinkware3d && needsDrinkware3d;
-  const useCatalogCapture =
-    drinkwareCatalogCapture3d ?? (!allowDrinkware3d && needsDrinkware3d);
+  const useCatalogCapture = drinkwareCatalogCapture3d === true;
   const drinkwareSideDesign = needsDrinkware3d
     ? sideDesignFromOverlayTemplate(design, product, previewColor, mockupSide)
     : null;

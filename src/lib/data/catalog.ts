@@ -49,6 +49,7 @@ import {
 } from '@/lib/products/sweatshirt-mockup-paths';
 import {
   buildHoodieBasicColorImages,
+  buildHoodieZipHoodColorImages,
   HOODIE_COLOR_HEXES,
   HOODIE_SIZES,
 } from '@/lib/products/hoodie-catalog';
@@ -128,7 +129,7 @@ export const services: Service[] = [
     id: 'bodysuit-printing',
     icon: 'Baby',
     category: 'merch',
-    startingPrice: 500,
+    startingPrice: 450,
     customization: 'products',
     productTypes: ['bodysuit'],
   },
@@ -807,8 +808,6 @@ export interface Product {
   basePrice: number;
   /** Original catalog price before a sale (MKD). */
   compareAtPrice?: number;
-  /** Extra lifestyle photos on the PDP gallery (not used as customizer mockups). */
-  galleryImages?: string[];
   colors?: string[];
   colorsImages?: ProductColorImages;
   sizes?: string[];
@@ -1049,7 +1048,7 @@ export const productDesignTemplates: ProductDesignTemplate[] = [
     kind: 'overlay',
     category: 'image-designs',
     productTypes: ['bodysuit'],
-    productIds: ['bodysuit-basic'],
+    productIds: ['bodysuit-basic', 'bodysuit-long-sleeve'],
     nameKey: 'bodysuitVujko',
     overlayImage: '/spikozni/dizajni/spikozna-dizajn-vujko-1.png',
     overlayScale: 36,
@@ -1062,7 +1061,7 @@ export const productDesignTemplates: ProductDesignTemplate[] = [
     kind: 'overlay',
     category: 'image-designs',
     productTypes: ['bodysuit'],
-    productIds: ['bodysuit-basic'],
+    productIds: ['bodysuit-basic', 'bodysuit-long-sleeve'],
     nameKey: 'bodysuitTato',
     overlayImage: '/spikozni/dizajni/spikozna-dizajn-tato-1.png',
     overlayScale: 32,
@@ -1075,7 +1074,7 @@ export const productDesignTemplates: ProductDesignTemplate[] = [
     kind: 'overlay',
     category: 'image-designs',
     productTypes: ['bodysuit'],
-    productIds: ['bodysuit-basic'],
+    productIds: ['bodysuit-basic', 'bodysuit-long-sleeve'],
     nameKey: 'bodysuitTetka',
     overlayImage: '/spikozni/dizajni/spikozna-dizajn-tetka-1.png',
     overlayScale: 35,
@@ -1088,7 +1087,7 @@ export const productDesignTemplates: ProductDesignTemplate[] = [
     kind: 'overlay',
     category: 'image-designs',
     productTypes: ['bodysuit'],
-    productIds: ['bodysuit-basic'],
+    productIds: ['bodysuit-basic', 'bodysuit-long-sleeve'],
     nameKey: 'bodysuitBabaDedo',
     overlayImage: '/spikozni/dizajni/spikozna-dizajn-babadedo-1.png',
     overlayScale: 34,
@@ -1101,7 +1100,7 @@ export const productDesignTemplates: ProductDesignTemplate[] = [
     kind: 'overlay',
     category: 'image-designs',
     productTypes: ['bodysuit'],
-    productIds: ['bodysuit-basic'],
+    productIds: ['bodysuit-basic', 'bodysuit-long-sleeve'],
     nameKey: 'bodysuitMamaTato',
     overlayImage: '/spikozni/dizajni/spikozna-dizajn-mamatato-1.png',
     overlayScale: 34,
@@ -1393,10 +1392,6 @@ export function getProductGallerySlides(
     return slides;
   }
 
-  const lifestyleSlides: ProductGallerySlide[] = (product.galleryImages ?? []).map(
-    (image) => ({ image, kind: 'photo' as const }),
-  );
-
   if (productSupportsSides(product) && (product.sides?.length ?? 0) > 1) {
     return [
       ...getProductSides(product).map(
@@ -1406,7 +1401,6 @@ export function getProductGallerySlides(
           labelKey: side,
         }),
       ),
-      ...lifestyleSlides,
     ];
   }
 
@@ -1414,7 +1408,7 @@ export function getProductGallerySlides(
   const slides: ProductGallerySlide[] = image
     ? [{ image, kind: 'photo' as const }]
     : [];
-  return [...slides, ...lifestyleSlides];
+  return slides;
 }
 
 export function getProductSecondaryImage(
@@ -1505,7 +1499,12 @@ export const products: Product[] = [
     image: getUnisexTshirtMockupPath('bela', 'front'),
     colorsImages: buildUnisexTshirtColorImages(),
     /** Fallback when printPackage missing â€” matches front-small. matches front-small catalog starting price. */
-    basePrice: 500,
+    basePrice: 550,
+    compareAtPrice: 650,
+    tshirtPricing: {
+      front: { small: 550, medium: 600, large: 650 },
+      backSurcharge: { small: 50, medium: 100, large: 150 },
+    },
     colors: TSHIRT_UNISEX_COLOR_HEXES,
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     sides: ['front', 'back'],
@@ -1567,27 +1566,36 @@ export const products: Product[] = [
   {
     id: 'bodysuit-basic',
     type: 'bodysuit',
-    nameKey: 'bodysuitBasic',
+    nameKey: 'bodysuitShortSleeve',
     image: '/spikozni/mockup-bodysuit-white.png',
     colorsImages: {
       '#ffffff': '/spikozni/mockup-bodysuit-white.png',
-      '#7eb8da': '/spikozni/mockup-bodysuit-blue.png',
     },
-    basePrice: 500,
-    colors: ['#ffffff', '#7eb8da'],
+    basePrice: 450,
+    colors: ['#ffffff'],
+    sizes: ['0-3', '3-6', '6-9', '9-12', '12-18'],
+  },
+  {
+    id: 'bodysuit-long-sleeve',
+    type: 'bodysuit',
+    nameKey: 'bodysuitLongSleeve',
+    image: '/spikozni/mockup-bodysuit-long-sleeve-white.png',
+    colorsImages: {
+      '#ffffff': '/spikozni/mockup-bodysuit-long-sleeve-white.png',
+    },
+    basePrice: 480,
+    colors: ['#ffffff'],
     sizes: ['0-3', '3-6', '6-9', '9-12', '12-18'],
   },
   {
     id: 'mug-classic',
     type: 'mug',
     nameKey: 'mugClassic',
-    image: '/mugs/mug-milkyblue.jpg',
+    image: '/mugs/mug-white-classic-v2.jpg',
     colorsImages: {
       '#ffffff': '/mugs/mug-white-classic-v2.jpg',
-      '#ADD8E6': '/mugs/mug-milkyblue.jpg',
-      '#000000': '/mugs/mug-black.jpg',
     },
-    colors: ['#ffffff', '#ADD8E6', '#000000'],
+    colors: ['#ffffff'],
     drinkwarePricing: { half: 280, full: 300 },
     basePrice: 280,
   },
@@ -1846,10 +1854,9 @@ export const products: Product[] = [
     detailDescriptionKey: 'hoodieFleece',
     detailNoteKey: 'hoodieWhiteCord',
     image: '/hoodies/hoodie-charcoal.jpg',
-    galleryImages: ['/hoodies/lifestyle/hooded-black.jpg'],
     colorsImages: buildHoodieBasicColorImages(),
-    basePrice: 1100,
-    compareAtPrice: 1300,
+    basePrice: 1200,
+    compareAtPrice: 1400,
     colors: [...HOODIE_COLOR_HEXES],
     sizes: [...HOODIE_SIZES],
     sides: ['front', 'back'],
@@ -1860,10 +1867,9 @@ export const products: Product[] = [
     nameKey: 'hoodieCrewneck',
     detailDescriptionKey: 'hoodieFleece',
     image: getSweatshirtMockupPath('crewneck', 'bela', 'front'),
-    galleryImages: ['/hoodies/lifestyle/crewneck-grey.jpg'],
     colorsImages: buildSweatshirtColorImages('crewneck'),
-    basePrice: 1000,
-    compareAtPrice: 1200,
+    basePrice: 1100,
+    compareAtPrice: 1300,
     colors: [...SWEATSHIRT_COLOR_HEXES],
     sizes: [...HOODIE_SIZES],
     sides: ['front', 'back'],
@@ -1874,9 +1880,8 @@ export const products: Product[] = [
     nameKey: 'hoodieQuarterZip',
     detailDescriptionKey: 'hoodieFleece',
     image: getSweatshirtMockupPath('quarter-zip', 'bela', 'front'),
-    galleryImages: ['/hoodies/lifestyle/quarter-zip-ink.jpg'],
     colorsImages: buildSweatshirtColorImages('quarter-zip'),
-    basePrice: 1250,
+    basePrice: 1300,
     compareAtPrice: 1500,
     colors: [...SWEATSHIRT_COLOR_HEXES],
     sizes: [...HOODIE_SIZES],
@@ -1888,9 +1893,8 @@ export const products: Product[] = [
     nameKey: 'hoodieFullZip',
     detailDescriptionKey: 'hoodieFleece',
     image: getSweatshirtMockupPath('full-zip', 'bela', 'front'),
-    galleryImages: ['/hoodies/lifestyle/full-zip-black.jpg'],
     colorsImages: buildSweatshirtColorImages('full-zip'),
-    basePrice: 1250,
+    basePrice: 1300,
     compareAtPrice: 1500,
     colors: [...SWEATSHIRT_COLOR_HEXES],
     sizes: [...HOODIE_SIZES],
@@ -1902,12 +1906,8 @@ export const products: Product[] = [
     nameKey: 'hoodieZipHood',
     detailDescriptionKey: 'hoodieFleece',
     image: '/hoodies/hoodie-white.jpg',
-    galleryImages: [
-      '/hoodies/lifestyle/zip-hood-white.jpg',
-      '/hoodies/lifestyle/zip-hood-grey.jpg',
-    ],
-    colorsImages: buildHoodieBasicColorImages(),
-    basePrice: 1250,
+    colorsImages: buildHoodieZipHoodColorImages(),
+    basePrice: 1300,
     compareAtPrice: 1500,
     colors: [...HOODIE_COLOR_HEXES],
     sizes: [...HOODIE_SIZES],

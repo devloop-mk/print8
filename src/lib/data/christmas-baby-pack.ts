@@ -19,7 +19,7 @@ function christmasBodysuit(
     kind: 'overlay',
     category: 'image-designs',
     productTypes: ['bodysuit'],
-    productIds: ['bodysuit-basic'],
+    productIds: ['bodysuit-basic', 'bodysuit-long-sleeve'],
     nameKey: id,
     titleMk,
     titleEn,

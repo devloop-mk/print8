@@ -52,6 +52,16 @@ export type CustomizerUrlOptions = {
 };
 
 /** Allow only same-site relative paths for return navigation. */
+/** Product SKU when returnTo is a per-product ready-designs catalog. */
+export function inferProductIdFromReturnTo(
+  returnTo: string | null | undefined,
+): string | null {
+  const path = sanitizeReturnTo(returnTo);
+  if (!path) return null;
+  const match = path.match(/^\/products\/([^/?#]+)\/designs(?:\/|$|\?)/);
+  return match?.[1] ?? null;
+}
+
 export function sanitizeReturnTo(
   value: string | null | undefined,
 ): string | null {

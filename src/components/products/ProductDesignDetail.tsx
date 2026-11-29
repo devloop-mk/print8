@@ -29,6 +29,7 @@ import {
   resolveDesignProductType,
   type GarmentFit,
 } from '@/lib/products/garment-fit';
+import { inferProductIdFromReturnTo } from '@/lib/products/paths';
 import {
   buildPremadeDesignCartPayload,
   getPremadeDesignUnitPrice,
@@ -52,7 +53,12 @@ import { Button } from '@/components/ui/Button';
 import { ArchiveBackLink } from '@/components/products/ArchiveBackLink';
 import { DesignTemplatePreview } from '@/components/products/DesignTemplatePreview';
 import { DesignColorPicker } from '@/components/products/DesignColorPicker';
+import { BodysuitStyleSelector } from '@/components/products/BodysuitStyleSelector';
 import { GarmentFitSelector } from '@/components/products/GarmentFitSelector';
+import {
+  getDesignBodysuitProductOptions,
+  isBodysuitProduct,
+} from '@/lib/products/bodysuit-catalog';
 import { useCart } from '@/components/cart/CartProvider';
 import { Reveal } from '@/components/motion/Reveal';
 import { getProductCatalogLabel } from '@/lib/cart/product-cart';
@@ -96,6 +102,11 @@ export function ProductDesignDetail({
     return inferGarmentFitFromPath(searchParams.get('returnTo')) ?? undefined;
   }, [searchParams]);
 
+  const preferredProductId = useMemo(
+    () => inferProductIdFromReturnTo(searchParams.get('returnTo')),
+    [searchParams],
+  );
+
   const resolved = useMemo(() => {
     const coupleMatch = getCouplePackPartnerDesign(designId);
     // Prefer merged (admin) template; fall back to static couple partner design.
@@ -118,6 +129,7 @@ export function ProductDesignDetail({
       effectiveDesign,
       initialFit,
       preferredProductType,
+      preferredProductId ?? undefined,
     );
     return {
       design: effectiveDesign,
@@ -126,20 +138,50 @@ export function ProductDesignDetail({
       applicableFits,
       initialFit,
       preferredProductType,
+      preferredProductId,
     };
-  }, [designId, mergedDesign, preferredFit, preferredProductType]);
+  }, [designId, mergedDesign, preferredFit, preferredProductType, preferredProductId]);
 
   const [garmentFit, setGarmentFit] = useState<GarmentFit>(
     () => resolved?.initialFit ?? 'unisex',
   );
-  const product = useMemo(() => {
+  const bodysuitOptions = useMemo(
+    () => (resolved ? getDesignBodysuitProductOptions(resolved.design) : []),
+    [resolved],
+  );
+
+  const baseProduct = useMemo(() => {
     if (!resolved) return null;
     return resolveDesignProduct(
       resolved.design,
       garmentFit,
       resolved.preferredProductType,
+      resolved.preferredProductId ?? undefined,
     );
   }, [resolved, garmentFit]);
+
+  const [bodysuitProductId, setBodysuitProductId] = useState('');
+
+  useEffect(() => {
+    if (!baseProduct || baseProduct.type !== 'bodysuit') return;
+    if (bodysuitOptions.length === 0) return;
+    const stillValid = bodysuitOptions.some((item) => item.id === bodysuitProductId);
+    if (!stillValid) setBodysuitProductId(baseProduct.id);
+  }, [baseProduct, bodysuitOptions, bodysuitProductId]);
+
+  const product = useMemo(() => {
+    if (!baseProduct) return null;
+    if (
+      baseProduct.type !== 'bodysuit' ||
+      bodysuitOptions.length <= 1 ||
+      !bodysuitProductId
+    ) {
+      return baseProduct;
+    }
+    return (
+      bodysuitOptions.find((item) => item.id === bodysuitProductId) ?? baseProduct
+    );
+  }, [baseProduct, bodysuitOptions, bodysuitProductId]);
 
   const [color, setColor] = useState(() => {
     if (!resolved) return '#c5ccd6';
@@ -331,6 +373,7 @@ export function ProductDesignDetail({
                   design={design}
                   typeLabel={tp(product.type)}
                   side={activePreviewSide}
+                  allowDrinkware3d={false}
                 />
               ) : isImageDesignTemplate(design) && design.image ? (
                 <div className="relative aspect-square overflow-hidden bg-white">
@@ -370,7 +413,7 @@ export function ProductDesignDetail({
                   />
                 ) : (
                   formatPrice(
-                    isTshirtProduct(product)
+                    isTshirtProduct(product) || isBodysuitProduct(product)
                       ? getPremadeDesignUnitPrice(product, design)
                       : product.basePrice,
                     locale,
@@ -401,6 +444,14 @@ export function ProductDesignDetail({
               value={garmentFit}
               onChange={handleGarmentFitChange}
             />
+
+            {isBodysuitProduct(product) ? (
+              <BodysuitStyleSelector
+                options={bodysuitOptions}
+                valueId={product.id}
+                onChange={setBodysuitProductId}
+              />
+            ) : null}
 
             {applicableColors.length > 1 ? (
               <DesignColorPicker
@@ -486,12 +537,14 @@ export function ProductDesignDetail({
                       </dd>
                     </div>
                   ) : null}
-                  <div className="flex items-center gap-2 pt-1 text-emerald-700">
-                    <Leaf className="h-4 w-4 shrink-0" aria-hidden />
-                    <span className="text-sm font-medium">
-                      {tdp(`specs.${specs.ecoFriendlyKey}`)}
-                    </span>
-                  </div>
+                  {specs.ecoFriendlyKey ? (
+                    <div className="flex items-center gap-2 pt-1 text-emerald-700">
+                      <Leaf className="h-4 w-4 shrink-0" aria-hidden />
+                      <span className="text-sm font-medium">
+                        {tdp(`specs.${specs.ecoFriendlyKey}`)}
+                      </span>
+                    </div>
+                  ) : null}
                 </dl>
               </Card>
             ) : null}

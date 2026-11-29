@@ -1,9 +1,13 @@
 import type { GarmentFit, Product, ProductDesignTemplate } from '@/lib/data/catalog';
 import { products } from '@/lib/data/catalog';
 import {
+  productIdsInclude,
   resolveProductId,
 } from '@/lib/products/product-id-aliases';
-import { premadeDesignAppliesToProduct } from '@/lib/products/premade-design-product-match';
+import {
+  premadeDesignAppliesToProduct,
+  productRequiresExplicitPremadeDesigns,
+} from '@/lib/products/premade-design-product-match';
 
 export type { GarmentFit };
 
@@ -86,6 +90,10 @@ export function designResolvesToProduct(
   design: ProductDesignTemplate,
   product: Product,
 ): boolean {
+  if (!premadeDesignAppliesToProduct(design, product)) return false;
+  if (productRequiresExplicitPremadeDesigns(product)) {
+    return productIdsInclude(design.productIds, product.id);
+  }
   const fit = getProductGarmentFit(product) ?? undefined;
   return resolveDesignProduct(design, fit, product.type).id === product.id;
 }
@@ -136,12 +144,42 @@ export function resolveDesignProduct(
   design: ProductDesignTemplate,
   fit?: GarmentFit,
   preferredType?: Product['type'],
+  preferredProductId?: string,
 ): Product {
+  if (preferredProductId) {
+    const locked = products.find(
+      (item) => item.id === resolveProductId(preferredProductId),
+    );
+    if (locked && premadeDesignAppliesToProduct(design, locked)) {
+      return locked;
+    }
+  }
+
   const productType = resolveDesignProductType(design, preferredType);
 
   // T-shirt fit variants only when the resolved product is a tee.
   // Baby/bodysuit designs list bodysuit first — do not force a kids tee.
   if (productType === 't-shirt') {
+    if (design.productIds?.length) {
+      const lockedTees = design.productIds
+        .map((id) => products.find((product) => product.id === resolveProductId(id)))
+        .filter(
+          (product): product is Product =>
+            Boolean(product) &&
+            product.type === 't-shirt' &&
+            premadeDesignAppliesToProduct(design, product),
+        );
+      if (lockedTees.length === 1) {
+        return lockedTees[0];
+      }
+      if (lockedTees.length > 1 && fit) {
+        const byFit = lockedTees.find(
+          (product) => (getProductGarmentFit(product) ?? 'unisex') === fit,
+        );
+        if (byFit) return byFit;
+      }
+    }
+
     const applicable = getDesignApplicableFits(design, fit);
     const initialFit =
       fit && applicable.includes(fit) ? fit : applicable[0] ?? 'unisex';

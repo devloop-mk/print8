@@ -93,6 +93,8 @@
     "backCover": "Back cover",
     "close": "Back to site",
     "print": "Print",
+    "soundOn": "Page-turn sound on",
+    "soundOff": "Page-turn sound off",
     "backTitle": "Order at print8.mk",
     "backBody": "Send a logo or artwork — we print mugs, keychains, pens, lighters, bottles and 2027 calendars. Prices are per piece, by quantity.",
     "backCta": "Contact to order",
@@ -258,7 +260,6 @@
         "specs": [
           "Metal body with stylus tip",
           "Engraving",
-          "Screen printing in one color",
           "Minimum order 100 pieces"
         ]
       },
@@ -267,7 +268,6 @@
         "specs": [
           "Metal pen 137 × 10 mm",
           "Engraving",
-          "Screen printing in one color",
           "Minimum order 100 pieces"
         ]
       },
@@ -2631,6 +2631,9 @@
       "women": "Women's",
       "kids": "Kids"
     },
+    "bodysuitStyle": {
+      "label": "Sleeve style"
+    },
     "categoryPages": {
       "backToAll": "Back to all products",
       "backToCategory": "Back to category",
@@ -2985,6 +2988,7 @@
         "fittedWomenFit": "Women's fitted cut",
         "kidsFit": "Kids fit",
         "relaxedFit": "Relaxed fit hoodie",
+        "standardSizes": "Standard sizes",
         "babyFit": "Soft baby-friendly fit",
         "adjustableFit": "Adjustable strap",
         "oneSize": "One size",
@@ -3118,6 +3122,8 @@
     "items": {
       "tshirtUnisex": "Personalized unisex t-shirt",
       "bodysuitBasic": "Baby bodysuit",
+      "bodysuitShortSleeve": "Baby bodysuit — short sleeves",
+      "bodysuitLongSleeve": "Baby bodysuit — long sleeves",
       "tshirtWomenFitted": "Personalized women's fitted t-shirt",
       "tshirtKids": "Personalized kids t-shirt",
       "poloFrutOriginalWhite": "Personalized FRUT ORIGINAL POLO shirt, white",

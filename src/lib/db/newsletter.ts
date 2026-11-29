@@ -166,6 +166,22 @@ export async function listNewsletterSubscribers(limit = 2000): Promise<
   return (data as NewsletterRow[]).map(mapRow);
 }
 
+export async function getNewsletterSubscriberByUnsubscribeToken(
+  token: string,
+): Promise<NewsletterSubscriber | null> {
+  const trimmed = token.trim();
+  if (!trimmed) return null;
+
+  const { data, error } = await getSupabaseAdmin()
+    .from('newsletter_subscribers')
+    .select('*')
+    .eq('unsubscribe_token', trimmed)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  return data ? mapRow(data as NewsletterRow) : null;
+}
+
 export async function findNewsletterSubscriberByEmail(
   email: string,
 ): Promise<NewsletterSubscriber | null> {

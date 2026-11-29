@@ -196,12 +196,14 @@ export function ProductDetail({ productId }: { productId: string }) {
                       </dd>
                     </div>
                   ) : null}
-                  <div className="flex items-center gap-2 pt-1 text-emerald-700">
-                    <Leaf className="h-4 w-4 shrink-0" aria-hidden />
-                    <span className="text-sm font-medium">
-                      {tdp(`specs.${specs.ecoFriendlyKey}`)}
-                    </span>
-                  </div>
+                  {specs.ecoFriendlyKey ? (
+                    <div className="flex items-center gap-2 pt-1 text-emerald-700">
+                      <Leaf className="h-4 w-4 shrink-0" aria-hidden />
+                      <span className="text-sm font-medium">
+                        {tdp(`specs.${specs.ecoFriendlyKey}`)}
+                      </span>
+                    </div>
+                  ) : null}
                 </dl>
               </Card>
             ) : null}

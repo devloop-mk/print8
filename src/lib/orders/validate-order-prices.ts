@@ -35,6 +35,10 @@ import {
   isBagProduct,
 } from '@/lib/products/bag-print-pricing';
 import { getPremadeDesignUnitPrice } from '@/lib/products/premade-design-order';
+import {
+  getBodysuitUnitPrice,
+  isBodysuitProduct,
+} from '@/lib/products/bodysuit-catalog';
 import { isHoodieProduct } from '@/lib/products/hoodie-catalog';
 import { getHoodieUnitPrice } from '@/lib/products/hoodie-pricing';
 import { getStaticProductDesignTemplates } from '@/lib/products/merged-product-designs';
@@ -201,6 +205,16 @@ function getProductUnitPrice(
       if (design) return getPremadeDesignUnitPrice(product, design, size);
     }
     return getHoodieUnitPrice(product, size);
+  }
+
+  if (isBodysuitProduct(product)) {
+    if (typeof metadata.designTemplateId === 'string') {
+      const design = getStaticProductDesignTemplates().find(
+        (template) => template.id === metadata.designTemplateId,
+      );
+      if (design) return getPremadeDesignUnitPrice(product, design, size);
+    }
+    return getBodysuitUnitPrice(product);
   }
 
   if (typeof metadata.designTemplateId === 'string') {

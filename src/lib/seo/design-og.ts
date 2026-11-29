@@ -10,6 +10,7 @@ import type { CouplePackTemplate } from '@/lib/data/couple-pack';
 import { partnerDesignToTemplate } from '@/lib/data/couple-pack';
 import { resolveDesignPreviewColor } from '@/lib/products/design-applicable-colors';
 import {
+  adjustMugCorkLidCatalogPhotoPlacement,
   resolveOverlayColorVariant,
   resolveOverlayPlacementForSide,
   type OverlayPlacement,
@@ -102,7 +103,10 @@ function buildMockupPanel(
   if (!mockupPath || isSvgPath(mockupPath)) return null;
 
   const mockup = toOgAssetRef(mockupPath);
-  const placement = resolveOverlayPlacementForSide(design, side, product);
+  const placement = adjustMugCorkLidCatalogPhotoPlacement(
+    resolveOverlayPlacementForSide(design, side, product),
+    product.id,
+  );
   const overlay = resolveRasterOverlayUrl(design, side, color) ?? undefined;
   // Match DesignTemplatePreview catalog zoom so OG cards match the PDP.
   const displayScale = resolveMockupDisplayScale(

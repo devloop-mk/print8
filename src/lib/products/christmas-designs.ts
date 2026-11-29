@@ -30,7 +30,7 @@ export const CHRISTMAS_HOME_FEATURED_IDS = [
   'baby-xmas-jingle',
   'xmas-hoodie-2027',
   'xmas-hoodie-happy',
-  'xmas-mug-nina',
+  'xmas-mug-merry',
   'xmas-bag-jana',
 ] as const;
 

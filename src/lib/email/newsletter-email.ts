@@ -1,5 +1,4 @@
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
+import { buildNewsletterCatalogPdfDownloadUrl } from '@/lib/catalog/newsletter-catalog-pdf';
 import { getCanonicalSiteUrl, localePath } from '@/lib/seo/site';
 import type { Locale } from '@/i18n/routing';
 import {
@@ -13,7 +12,6 @@ import {
   getBrevoClient,
   getNewsletterFromAddress,
   sendTransactionalEmail,
-  type TransactionalEmailAttachment,
 } from '@/lib/email/email-client';
 
 export function buildNewsletterUnsubscribeUrl(
@@ -70,6 +68,8 @@ export function buildBrandedNewsletterHtml(options: {
   bodyHtml: string;
   ctaLabel?: string;
   ctaUrl?: string;
+  pdfDownloadLabel?: string;
+  pdfDownloadUrl?: string;
   heroImageUrl?: string;
   unsubscribeUrl: string;
 }) {
@@ -85,9 +85,20 @@ export function buildBrandedNewsletterHtml(options: {
   const ctaBlock =
     options.ctaLabel && options.ctaUrl
       ? `<tr>
-          <td align="center" style="padding:8px 32px 32px;">
+          <td align="center" style="padding:8px 32px ${options.pdfDownloadUrl ? '12px' : '32px'};">
             <a href="${escapeHtml(options.ctaUrl)}" style="display:inline-block;background:${BRAND.accent};color:${BRAND.white};text-decoration:none;font-size:15px;font-weight:700;letter-spacing:0.02em;padding:14px 28px;border-radius:6px;">
               ${escapeHtml(options.ctaLabel)}
+            </a>
+          </td>
+        </tr>`
+      : '';
+
+  const pdfCtaBlock =
+    options.pdfDownloadLabel && options.pdfDownloadUrl
+      ? `<tr>
+          <td align="center" style="padding:4px 32px 32px;">
+            <a href="${escapeHtml(options.pdfDownloadUrl)}" style="display:inline-block;background:${BRAND.white};color:${BRAND.primary};text-decoration:none;font-size:14px;font-weight:700;letter-spacing:0.02em;padding:12px 24px;border-radius:6px;border:2px solid ${BRAND.primary};">
+              ${escapeHtml(options.pdfDownloadLabel)}
             </a>
           </td>
         </tr>`
@@ -143,6 +154,7 @@ export function buildBrandedNewsletterHtml(options: {
             </td>
           </tr>
           ${ctaBlock}
+          ${pdfCtaBlock}
           <tr>
             <td style="padding:22px 32px;border-top:1px solid ${BRAND.border};background:${BRAND.surface};">
               <p style="margin:0 0 10px;font-size:13px;font-weight:700;color:${BRAND.ink};">PRINT8</p>
@@ -234,6 +246,13 @@ function resolveCopyForRecipient(
     ? getNewsletterHostedAssetUrl(template.heroImagePath)
     : undefined;
 
+  const catalogPdf = template?.catalogPdfDownload;
+  const pdfDownloadLabel = catalogPdf
+    ? useEn
+      ? catalogPdf.ctaLabelEn
+      : catalogPdf.ctaLabelMk
+    : undefined;
+
   return {
     subject,
     body,
@@ -241,30 +260,12 @@ function resolveCopyForRecipient(
     subtitle,
     ctaLabel,
     ctaUrl: ctaLabel ? ctaUrl : undefined,
+    pdfDownloadLabel,
     heroImageUrl,
   };
 }
 
 const NEWSLETTER_SEND_CONCURRENCY = 5;
-
-async function loadTemplateAttachments(
-  templateId: string | null | undefined,
-): Promise<TransactionalEmailAttachment[]> {
-  const attachment = getNewsletterTemplate(templateId)?.attachment;
-  if (!attachment) return [];
-
-  const relative = attachment.publicPath.replace(/^\/+/, '');
-  const filePath = path.join(process.cwd(), 'public', relative);
-  try {
-    const content = await readFile(filePath);
-    return [{ filename: attachment.filename, content }];
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : 'unreadable file';
-    throw new Error(
-      `Newsletter attachment is missing (${attachment.filename}): ${detail}`,
-    );
-  }
-}
 
 async function mapPool<T, R>(
   items: T[],
@@ -296,8 +297,6 @@ export async function sendNewsletterBroadcast(
     throw new Error('BREVO_API_KEY is not configured');
   }
 
-  const attachments = await loadTemplateAttachments(input.templateId);
-
   const outcomes = await mapPool(
     input.recipients,
     NEWSLETTER_SEND_CONCURRENCY,
@@ -309,6 +308,14 @@ export async function sendNewsletterBroadcast(
         locale,
       );
 
+      const siteOrigin = getCanonicalSiteUrl();
+      const pdfDownloadUrl = copy.pdfDownloadLabel
+        ? buildNewsletterCatalogPdfDownloadUrl(
+            siteOrigin,
+            recipient.unsubscribeToken,
+          )
+        : undefined;
+
       const html = buildBrandedNewsletterHtml({
         locale,
         headline: copy.headline,
@@ -316,6 +323,8 @@ export async function sendNewsletterBroadcast(
         bodyHtml: toNewsletterHtmlParagraphs(copy.body),
         ctaLabel: copy.ctaLabel,
         ctaUrl: copy.ctaUrl,
+        pdfDownloadLabel: copy.pdfDownloadLabel,
+        pdfDownloadUrl,
         heroImageUrl: copy.heroImageUrl,
         unsubscribeUrl,
       });
@@ -326,7 +335,6 @@ export async function sendNewsletterBroadcast(
           to: recipient.email,
           subject: copy.subject,
           html,
-          attachments,
           headers: {
             'List-Unsubscribe': `<${unsubscribeUrl}>`,
           },

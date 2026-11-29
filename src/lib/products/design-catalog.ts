@@ -280,9 +280,18 @@ export function resolveDesignProduct(
   // Never preview a blank the design detail page will replace (kids tee for a
   // mug-only design, kids size for an adult-only design, and the same elsewhere).
   let product: Product | undefined;
-  if (requested && designResolvesToProduct(entry.design, requested)) {
-    product = requested;
-  } else {
+  const lockPreviewToRequestedSku =
+    preferredProductId != null && requested?.id === preferredProductId;
+  if (requested && premadeDesignAppliesToProduct(entry.design, requested)) {
+    if (
+      lockPreviewToRequestedSku ||
+      designResolvesToProduct(entry.design, requested) ||
+      productRequiresExplicitPremadeDesigns(requested)
+    ) {
+      product = requested;
+    }
+  }
+  if (!product) {
     const requestedType = requested?.type;
     const resolvedType =
       preferredType && entry.design.productTypes.includes(preferredType)
