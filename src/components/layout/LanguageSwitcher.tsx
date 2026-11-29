@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { Suspense, useEffect, useId, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Check, ChevronDown } from 'lucide-react';
@@ -18,18 +18,19 @@ type LanguageSwitcherProps = {
   className?: string;
 };
 
-export function LanguageSwitcher({
+type LanguageSwitcherUIProps = LanguageSwitcherProps & {
+  localeHref: string;
+};
+
+function LanguageSwitcherUI({
   variant = 'dropdown',
   flagsOnly = false,
   onLocaleChange,
   className,
-}: LanguageSwitcherProps) {
+  localeHref,
+}: LanguageSwitcherUIProps) {
   const t = useTranslations('nav');
   const locale = useLocale() as Locale;
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const query = searchParams.toString();
-  const localeHref = query ? (`${pathname}?${query}` as const) : pathname;
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
@@ -162,5 +163,26 @@ export function LanguageSwitcher({
         </ul>
       ) : null}
     </div>
+  );
+}
+
+function LanguageSwitcherPathnameOnly(props: LanguageSwitcherProps) {
+  const pathname = usePathname();
+  return <LanguageSwitcherUI {...props} localeHref={pathname} />;
+}
+
+function LanguageSwitcherWithSearch(props: LanguageSwitcherProps) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const query = searchParams.toString();
+  const localeHref = query ? `${pathname}?${query}` : pathname;
+  return <LanguageSwitcherUI {...props} localeHref={localeHref} />;
+}
+
+export function LanguageSwitcher(props: LanguageSwitcherProps) {
+  return (
+    <Suspense fallback={<LanguageSwitcherPathnameOnly {...props} />}>
+      <LanguageSwitcherWithSearch {...props} />
+    </Suspense>
   );
 }
