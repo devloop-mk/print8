@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { PageFlip } from 'page-flip/dist/js/page-flip.module.js';
 import { Link } from '@/i18n/navigation';
 import { Logo } from '@/components/brand/Logo';
+import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import {
   PROMO_CATALOG_PAGES_COMPACT,
   PROMO_CATALOG_PAGES_DENSE,
@@ -589,7 +590,8 @@ export function PromoFlipbook() {
             onJump={goToIndex}
           />
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <LanguageSwitcher flagsOnly className="shrink-0" />
           <button
             type="button"
             onClick={() => window.print()}

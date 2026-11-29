@@ -11,12 +11,15 @@ import { cn } from '@/lib/utils';
 
 type LanguageSwitcherProps = {
   variant?: 'dropdown' | 'list';
+  /** Dropdown trigger and menu show flags only (mk / en). */
+  flagsOnly?: boolean;
   onLocaleChange?: () => void;
   className?: string;
 };
 
 export function LanguageSwitcher({
   variant = 'dropdown',
+  flagsOnly = false,
   onLocaleChange,
   className,
 }: LanguageSwitcherProps) {
@@ -88,12 +91,19 @@ export function LanguageSwitcher({
         aria-haspopup="listbox"
         aria-controls={listboxId}
         aria-label={t('language')}
-        className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-ink-600 transition hover:bg-ink-50 sm:px-3"
+        className={cn(
+          'flex items-center rounded-lg text-ink-600 transition hover:bg-ink-50',
+          flagsOnly ? 'gap-0.5 px-1.5 py-1.5' : 'gap-1.5 px-2.5 py-2 text-sm font-medium sm:px-3',
+        )}
       >
-        <LocaleFlag locale={locale} />
-        <span>{current.shortLabel}</span>
+        <LocaleFlag locale={locale} className={flagsOnly ? 'h-3.5 w-5' : undefined} />
+        {flagsOnly ? null : <span>{current.shortLabel}</span>}
         <ChevronDown
-          className={cn('h-4 w-4 shrink-0 transition', open && 'rotate-180')}
+          className={cn(
+            'shrink-0 transition',
+            flagsOnly ? 'h-3.5 w-3.5' : 'h-4 w-4',
+            open && 'rotate-180',
+          )}
           aria-hidden
         />
       </button>
@@ -103,7 +113,10 @@ export function LanguageSwitcher({
           id={listboxId}
           role="listbox"
           aria-label={t('language')}
-          className="absolute right-0 z-50 mt-1 min-w-[11rem] overflow-hidden rounded-lg border border-ink-200 bg-white py-1 shadow-lg"
+          className={cn(
+            'absolute right-0 z-50 mt-1 overflow-hidden rounded-lg border border-ink-200 bg-white py-1 shadow-lg',
+            flagsOnly ? 'min-w-0' : 'min-w-[11rem]',
+          )}
         >
           {routing.locales.map((loc) => {
             const selected = loc === locale;
@@ -113,18 +126,31 @@ export function LanguageSwitcher({
                 <Link
                   href={pathname}
                   locale={loc}
+                  title={t(`languages.${loc}`)}
+                  aria-label={t(`languages.${loc}`)}
                   onClick={() => {
                     setOpen(false);
                     onLocaleChange?.();
                   }}
                   className={cn(
-                    'flex items-center gap-2.5 px-3 py-2.5 text-sm transition hover:bg-ink-50',
+                    'flex items-center transition hover:bg-ink-50',
+                    flagsOnly
+                      ? 'justify-center gap-1 px-2.5 py-2'
+                      : 'gap-2.5 px-3 py-2.5 text-sm',
                     selected && 'bg-brand-50 text-brand-700',
                   )}
                 >
-                  <LocaleFlag locale={loc} />
-                  <span className="flex-1 font-medium">{t(`languages.${loc}`)}</span>
-                  {selected ? <Check className="h-4 w-4 shrink-0" aria-hidden /> : null}
+                  <LocaleFlag locale={loc} className={flagsOnly ? 'h-3.5 w-5' : undefined} />
+                  {flagsOnly ? null : (
+                    <span className="flex-1 font-medium">{t(`languages.${loc}`)}</span>
+                  )}
+                  {flagsOnly ? (
+                    selected ? (
+                      <Check className="h-3 w-3 shrink-0 text-brand-600" aria-hidden />
+                    ) : null
+                  ) : selected ? (
+                    <Check className="h-4 w-4 shrink-0" aria-hidden />
+                  ) : null}
                 </Link>
               </li>
             );

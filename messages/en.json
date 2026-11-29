@@ -483,7 +483,7 @@
         ]
       },
       "bagNaturella": {
-        "name": "Naturella cotton tote",
+        "name": "Cotton tote bag",
         "specs": [
           "100% cotton · 130 g/m²",
           "38 × 42 cm · natural",
@@ -491,7 +491,7 @@
         ]
       },
       "bagLexa": {
-        "name": "LEXA paper bag 25×32×10 cm",
+        "name": "Paper bag 25×32×10 cm",
         "specs": [
           "Paper bag with gusset base",
           "White, blue, red and black",
@@ -500,7 +500,7 @@
         ]
       },
       "chadorClassicWood": {
-        "name": "Classic umbrella with wooden handle",
+        "name": "Umbrella with wooden handle",
         "specs": [
           "Auto open, 8 panels · 103 × 89 cm",
           "Polyester canopy, wooden handle",
@@ -526,7 +526,7 @@
         ]
       },
       "notebookForest": {
-        "name": "FOREST notebook A5 — red",
+        "name": "A5 notebook with red elastic",
         "specs": [
           "Format A5 · 14.4 × 21.4 cm",
           "160 pages · 70 g/m²",
@@ -536,7 +536,7 @@
         ]
       },
       "notebookMini": {
-        "name": "Elastic notebook NOTE MINI A6",
+        "name": "Elastic notebook A6",
         "specs": [
           "Format A6 · 9.3 × 14.3 cm",
           "80 sheets · lined white paper",
@@ -576,7 +576,7 @@
         ]
       },
       "notebookOrganic": {
-        "name": "ORGANIC notepad",
+        "name": "Notepad with pen",
         "specs": [
           "Spiral, elastic band and paper pen · 100 × 145 × 8 mm",
           "Green, blue and red",

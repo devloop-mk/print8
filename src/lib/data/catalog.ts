@@ -1359,7 +1359,12 @@ export function getProductMockup(
   const entry = getProductColorImagesEntry(product.colorsImages, color);
   if (!entry) return product.image;
   if (typeof entry === 'string') {
-    return mockupPathForSide(entry, side);
+    if (side === 'front') return entry;
+    if (product.sides?.includes(side)) {
+      return mockupPathForSide(entry, side);
+    }
+    // Single-photo products (e.g. bodysuit) — reuse front blank for back placement in admin.
+    return entry;
   }
   if (isProductColorPair(entry)) {
     return entry.primary;

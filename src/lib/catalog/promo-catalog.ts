@@ -678,10 +678,7 @@ const PROMO_CATALOG_PRODUCTS_RAW: PromoCatalogProduct[] = [
     PRICE_NOTEBOOK_A5,
     NOTEBOOK_SPIRAL_SWATCHES,
   ),
-  merchProduct('notebookForest', 'notebook-forest-a5.jpg', PRICE_NOTEBOOK_FOREST, [
-    '#c4a574',
-    '#e10600',
-  ]),
+  merchProduct('notebookForest', 'notebook-forest-a5.jpg', PRICE_NOTEBOOK_FOREST),
   merchProduct('notebookMini', 'notebook-note-mini-a6.jpg', PRICE_NOTEBOOK_MINI, [
     '#2457c5',
     '#1c2c52',
@@ -951,7 +948,7 @@ const PROMO_CATALOG_PRODUCTS_RAW: PromoCatalogProduct[] = [
   },
   {
     ...calendarProduct('calPyramid', 'pyramid', 1, CAL_PYRAMID),
-    image: `${CAL_IMG}/pyramid/hero.jpg?v=p8logo`,
+    image: `${CAL_IMG}/pyramid/hero.jpg?v=p8tent`,
   },
 ];
 

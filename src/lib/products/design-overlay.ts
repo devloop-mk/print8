@@ -9,6 +9,7 @@ import type {
 import { resolveSideOverlayConfig } from '@/lib/products/design-sides';
 import {
   getPrintAreaCenter,
+  BODYSUIT_PRINT_AREA_INSETS,
   HOODIE_PRINT_AREA_INSETS,
   TSHIRT_PRINT_AREA_INSETS,
 } from '@/lib/products/print-area';
@@ -131,6 +132,25 @@ export function deriveHoodiePlacementFromTeeBase(
   };
 }
 
+/** Derive bodysuit placement from a tee/hoodie-tuned base using print-area geometry. */
+export function deriveBodysuitPlacementFromGarmentBase(
+  base: OverlayPlacement,
+): OverlayPlacement {
+  const bodysuitCenter = getPrintAreaCenter(BODYSUIT_PRINT_AREA_INSETS);
+  const teeCenter = getPrintAreaCenter(TSHIRT_PRINT_AREA_INSETS);
+
+  return {
+    scale: Math.max(
+      12,
+      Math.round(base.scale * HOODIE_FROM_TEE_SCALE_FACTOR),
+    ),
+    position: {
+      x: base.position.x,
+      y: Math.round(base.position.y + (bodysuitCenter.y - teeCenter.y)),
+    },
+  };
+}
+
 function legacyPackHoodieScaleForBase(baseScale: number): number {
   return Math.round(baseScale * LEGACY_PACK_HOODIE_SCALE_RATIO);
 }
@@ -186,6 +206,19 @@ function resolvePlacementWithProductType(
       };
     } else {
       resolved = deriveHoodiePlacementFromTeeBase(base);
+    }
+  } else if (
+    productType === 'bodysuit' &&
+    productTypes?.includes('bodysuit')
+  ) {
+    const typeOverride = overlayByProductType?.bodysuit;
+    if (typeOverride) {
+      resolved = {
+        position: typeOverride.position ?? base.position,
+        scale: typeOverride.scale ?? base.scale,
+      };
+    } else {
+      resolved = deriveBodysuitPlacementFromGarmentBase(base);
     }
   } else {
     const typeOverride = overlayByProductType?.[productType];
