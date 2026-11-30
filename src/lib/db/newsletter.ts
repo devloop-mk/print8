@@ -172,14 +172,25 @@ export async function getNewsletterSubscriberByUnsubscribeToken(
   const trimmed = token.trim();
   if (!trimmed) return null;
 
-  const { data, error } = await getSupabaseAdmin()
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
     .from('newsletter_subscribers')
     .select('*')
     .eq('unsubscribe_token', trimmed)
     .maybeSingle();
 
   if (error) throw new Error(error.message);
-  return data ? mapRow(data as NewsletterRow) : null;
+  if (data) return mapRow(data as NewsletterRow);
+
+  // Some legacy rows may have only matched id in an old test link.
+  const { data: byId, error: idError } = await supabase
+    .from('newsletter_subscribers')
+    .select('*')
+    .eq('id', trimmed)
+    .maybeSingle();
+
+  if (idError) throw new Error(idError.message);
+  return byId ? mapRow(byId as NewsletterRow) : null;
 }
 
 export async function findNewsletterSubscriberByEmail(

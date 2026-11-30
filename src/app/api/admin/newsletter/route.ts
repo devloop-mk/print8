@@ -6,8 +6,8 @@ import {
   findNewsletterSubscriberByEmail,
   getActiveNewsletterSubscribersByIds,
   listNewsletterSubscribers,
+  subscribeToNewsletter,
 } from '@/lib/db/newsletter';
-import { nanoid } from 'nanoid';
 import { sendNewsletterBroadcast } from '@/lib/email/newsletter-email';
 import { NEWSLETTER_TEMPLATES } from '@/lib/email/newsletter-templates';
 
@@ -98,12 +98,19 @@ export async function POST(request: NextRequest) {
           { status: 400 },
         );
       }
-      const existing = await findNewsletterSubscriberByEmail(testEmail);
+      let existing = await findNewsletterSubscriberByEmail(testEmail);
+      if (!existing) {
+        const subscribed = await subscribeToNewsletter({
+          email: testEmail,
+          locale: parsed.data.testLocale ?? 'mk',
+        });
+        existing = subscribed.subscriber;
+      }
       recipients = [
         {
-          email: testEmail,
-          unsubscribeToken: existing?.unsubscribeToken || nanoid(32),
-          locale: parsed.data.testLocale ?? existing?.locale ?? 'mk',
+          email: existing.email,
+          unsubscribeToken: existing.unsubscribeToken,
+          locale: parsed.data.testLocale ?? existing.locale ?? 'mk',
         },
       ];
     } else {

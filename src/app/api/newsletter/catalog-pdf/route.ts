@@ -6,6 +6,7 @@ import {
   NEWSLETTER_CATALOG_PDF_PUBLIC_FALLBACK,
   NEWSLETTER_CATALOG_PDF_R2_KEY,
 } from '@/lib/catalog/newsletter-catalog-pdf';
+import { verifyNewsletterCatalogPdfSignature } from '@/lib/catalog/newsletter-catalog-pdf-access';
 import { getNewsletterSubscriberByUnsubscribeToken } from '@/lib/db/newsletter';
 import {
   isR2Configured,
@@ -51,6 +52,7 @@ export async function GET(request: NextRequest) {
   if (rateLimited) return rateLimited;
 
   const token = request.nextUrl.searchParams.get('token')?.trim() ?? '';
+  const sig = request.nextUrl.searchParams.get('sig');
   if (token.length < TOKEN_MIN_LEN || token.length > TOKEN_MAX_LEN) {
     return NextResponse.json(
       { error: 'Invalid or missing token', code: 'invalid_token' },
@@ -76,17 +78,23 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const subscriber = await getNewsletterSubscriberByUnsubscribeToken(token);
-    if (!subscriber) {
-      return NextResponse.json(
-        { error: 'Invalid or missing token', code: 'invalid_token' },
-        { status: 401 },
-      );
+    const signedOk = verifyNewsletterCatalogPdfSignature(token, sig);
+    const ip = getClientIp(request);
+
+    if (!signedOk) {
+      const subscriber = await getNewsletterSubscriberByUnsubscribeToken(token);
+      if (!subscriber) {
+        return NextResponse.json(
+          { error: 'Invalid or missing token', code: 'invalid_token' },
+          { status: 401 },
+        );
+      }
     }
 
-    const ip = getClientIp(request);
     const ipSubLimit = checkRateLimit(
-      `newsletter-catalog-pdf-ip-sub:${ip}:${subscriber.id}`,
+      signedOk
+        ? `newsletter-catalog-pdf-signed:${ip}:${token}`
+        : `newsletter-catalog-pdf-ip-sub:${ip}:${token}`,
       15,
       60 * 60 * 1000,
     );
