@@ -12,8 +12,8 @@ export function CheckoutAccountPrompt() {
   if (auth?.loading || auth?.customer) return null;
 
   return (
-    <div className="rounded-xl border border-brand-200 bg-gradient-to-br from-brand-50 to-white p-5 shadow-sm">
-      <p className="font-display text-lg font-bold text-ink-900">
+    <div className="min-w-0 rounded-xl border border-brand-200 bg-gradient-to-br from-brand-50 to-white p-4 shadow-sm sm:p-5">
+      <p className="text-pretty font-display text-base font-bold text-ink-900 sm:text-lg">
         {t('accountPromptTitle')}
       </p>
       <p className="mt-2 text-sm leading-relaxed text-ink-700">

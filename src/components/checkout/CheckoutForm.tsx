@@ -808,10 +808,13 @@ export function CheckoutForm() {
   }
 
   return (
-    <>
+    <div className="min-w-0 w-full max-w-full">
       <CheckoutSteps current="checkout" />
-      <form onSubmit={handleSubmit} className="grid gap-8 lg:grid-cols-[1fr_360px]">
-      <div className="space-y-6">
+      <form
+        onSubmit={handleSubmit}
+        className="grid min-w-0 w-full max-w-full gap-8 lg:grid-cols-[minmax(0,1fr)_min(100%,360px)]"
+      >
+      <div className="min-w-0 space-y-6">
         <CheckoutAccountPrompt />
         <Card>
           <h2 className="mb-4 text-lg font-semibold text-ink-900">
@@ -1026,7 +1029,7 @@ export function CheckoutForm() {
         </Card>
       </div>
 
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-4">
         <Card>
           <h2 className="mb-4 text-lg font-semibold text-ink-900">
             {t("paymentMethod")}
@@ -1271,7 +1274,7 @@ export function CheckoutForm() {
         </Card>
       </div>
     </form>
-    </>
+    </div>
   );
 }
 

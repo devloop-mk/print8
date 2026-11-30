@@ -22,7 +22,7 @@ export function CheckoutSteps({ current }: { current: StepId }) {
   return (
     <nav
       aria-label={t('ariaLabel')}
-      className="mb-8 flex min-w-0 max-w-full items-center justify-center gap-2 overflow-x-clip sm:gap-4"
+      className="mb-6 flex w-full min-w-0 max-w-full items-center justify-center gap-1 overflow-x-clip py-0.5 sm:mb-8 sm:gap-4"
     >
       {steps.map((step, index) => {
         const isComplete = index < currentIndex;
@@ -35,7 +35,8 @@ export function CheckoutSteps({ current }: { current: StepId }) {
               className={cn(
                 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold',
                 isComplete && 'bg-brand-600 text-white',
-                isCurrent && 'bg-brand-600 text-white ring-4 ring-brand-100',
+                isCurrent &&
+                  'bg-brand-600 text-white ring-2 ring-brand-100 sm:ring-4',
                 !isComplete && !isCurrent && 'bg-ink-100 text-ink-400',
               )}
             >
@@ -43,8 +44,8 @@ export function CheckoutSteps({ current }: { current: StepId }) {
             </span>
             <span
               className={cn(
-                'text-sm font-medium',
-                isCurrent ? 'inline text-ink-900' : 'hidden text-ink-500 sm:inline',
+                'hidden text-sm font-medium sm:inline',
+                isCurrent ? 'text-ink-900' : 'text-ink-500',
               )}
             >
               {step.label}
@@ -53,7 +54,7 @@ export function CheckoutSteps({ current }: { current: StepId }) {
         );
 
         return (
-          <div key={step.id} className="flex items-center gap-2 sm:gap-4">
+          <div key={step.id} className="flex shrink-0 items-center gap-1.5 sm:gap-4">
             {isClickable && step.href ? (
               <Link
                 href={step.href}
@@ -67,7 +68,7 @@ export function CheckoutSteps({ current }: { current: StepId }) {
             {index < steps.length - 1 ? (
               <div
                 className={cn(
-                  'h-px w-6 sm:w-12',
+                  'h-px w-4 sm:w-12',
                   index < currentIndex ? 'bg-brand-300' : 'bg-ink-200',
                 )}
                 aria-hidden
