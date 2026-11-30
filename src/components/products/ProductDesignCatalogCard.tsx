@@ -10,7 +10,6 @@ import {
   type ProductDesignCatalogEntry,
 } from '@/lib/products/design-catalog';
 import {
-  getProductMockup,
   isImageDesignTemplate,
   isOverlayDesignTemplate,
   isTextDesignTemplate,
@@ -25,6 +24,7 @@ import {
   pickVariedDesignPreviewColor,
   resolveDesignPreviewColor,
 } from '@/lib/products/design-applicable-colors';
+import { getProductDesignOverlayMockup } from '@/lib/products/drinkware-catalog-mockup';
 import {
   getDesignSideMode,
   isDualSidedDesign,
@@ -169,7 +169,12 @@ export function ProductDesignCatalogCard({
         | undefined;
 
       const mockupSide = isDualSided ? 'front' : design.defaultSide ?? 'front';
-      const shirtMockup = getProductMockup(product, previewColor, mockupSide);
+      const shirtMockup = getProductDesignOverlayMockup(
+        product,
+        previewColor,
+        mockupSide,
+        'catalog-design',
+      );
       const useDrinkwareWrap3D =
         isOverlayDesignTemplate(design) &&
         shouldUseDrinkwareWrapDesignPreviewForTemplate(

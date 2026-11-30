@@ -1,5 +1,4 @@
 import {
-  getProductMockup,
   isImageDesignTemplate,
   isOverlayDesignTemplate,
   type ProductDesignTemplate,
@@ -10,12 +9,13 @@ import type { CouplePackTemplate } from '@/lib/data/couple-pack';
 import { partnerDesignToTemplate } from '@/lib/data/couple-pack';
 import { resolveDesignPreviewColor } from '@/lib/products/design-applicable-colors';
 import {
-  adjustMugCorkLidCatalogPhotoPlacement,
+  adjustMugCatalogPhotoPlacement,
   resolveOverlayColorVariant,
   resolveOverlayPlacementForSide,
   type OverlayPlacement,
 } from '@/lib/products/design-overlay';
 import { resolveMockupDisplayScale } from '@/lib/products/product-mockup-layout';
+import { getProductDesignOverlayMockup } from '@/lib/products/drinkware-catalog-mockup';
 import { getDesignSides, resolveSideOverlayConfig } from '@/lib/products/design-sides';
 import { resolveDesignProduct } from '@/lib/products/garment-fit';
 import { absoluteUrl } from '@/lib/seo/site';
@@ -99,12 +99,18 @@ function buildMockupPanel(
 ): DesignOgPanel | null {
   const product = resolveDesignProduct(design, undefined, preferredType);
   const color = resolveDesignPreviewColor(design, product);
-  const mockupPath = getProductMockup(product, color, side);
+  const mockupPath = getProductDesignOverlayMockup(
+    product,
+    color,
+    side,
+    'catalog-design',
+  );
   if (!mockupPath || isSvgPath(mockupPath)) return null;
 
   const mockup = toOgAssetRef(mockupPath);
-  const placement = adjustMugCorkLidCatalogPhotoPlacement(
+  const placement = adjustMugCatalogPhotoPlacement(
     resolveOverlayPlacementForSide(design, side, product),
+    product.type,
     product.id,
   );
   const overlay = resolveRasterOverlayUrl(design, side, color) ?? undefined;

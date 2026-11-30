@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  getProductMockup,
   isOverlayDesignTemplate,
   isRecolorableOverlayTemplate,
   type Product,
@@ -18,13 +17,14 @@ import {
   shouldUseDrinkware3DDesignPreview,
   type MockupDisplayVariant,
 } from '@/lib/products/product-mockup-layout';
+import { getProductDesignOverlayMockup } from '@/lib/products/drinkware-catalog-mockup';
 import { sideDesignFromOverlayTemplate } from '@/lib/products/design-state';
 import { DrinkwareCatalogCapturedPreview } from '@/components/products/DrinkwareCatalogCapturedPreview';
 import { DrinkwareDesignPreview3D } from '@/components/products/customizer/DrinkwareDesignPreview3D';
 import { resolveDesignPreviewColor } from '@/lib/products/design-applicable-colors';
 import {
   DESIGN_OVERLAY_LAYER_CLASS,
-  adjustMugCorkLidCatalogPhotoPlacement,
+  adjustMugCatalogPhotoPlacement,
   getDesignOverlayLayerStyle,
   getDesignPreviewOverlayUrl,
   resolveOverlayPlacementForSide,
@@ -210,8 +210,17 @@ export function DesignTemplatePreview({
   const placement =
     mockupVariant === 'customizer'
       ? basePlacement
-      : adjustMugCorkLidCatalogPhotoPlacement(basePlacement, product.id);
-  const shirtMockup = getProductMockup(product, previewColor, mockupSide);
+      : adjustMugCatalogPhotoPlacement(
+          basePlacement,
+          product.type,
+          product.id,
+        );
+  const shirtMockup = getProductDesignOverlayMockup(
+    product,
+    previewColor,
+    mockupSide,
+    mockupVariant,
+  );
   const previewOverlay = getDesignPreviewOverlayUrl(
     {
       overlayImage: sideConfig?.overlayImage ?? design.overlayImage,

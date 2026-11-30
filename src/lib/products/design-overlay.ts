@@ -60,16 +60,10 @@ function isClassicMugPhotoProduct(productId: string | undefined): boolean {
   return !productId || MUG_PHOTO_PRODUCT_IDS.has(productId);
 }
 
-/** Shift spot overlays from unwrap coords onto the mug-classic photo wall. */
-export function adjustClassicMugPhotoPlacement(
+/** Map admin unwrap coordinates onto the classic mug catalog photo wall. */
+function shiftClassicMugUnwrapToPhotoWall(
   placement: OverlayPlacement,
-  productType: ProductType,
-  productId?: string,
 ): OverlayPlacement {
-  if (productType !== 'mug') return placement;
-  if (!isClassicMugPhotoProduct(productId)) return placement;
-  if (placement.scale >= MUG_WRAP_SCALE_THRESHOLD) return placement;
-
   let { x, y } = placement.position;
   if (x >= MUG_PHOTO_UNWRAP_X - 2) {
     x = roundPlacementCoord(x - (MUG_PHOTO_UNWRAP_X - MUG_PHOTO_TARGET_X));
@@ -88,29 +82,77 @@ export function adjustClassicMugPhotoPlacement(
   };
 }
 
-/** Cork + sip-lid catalog photo (`mug-cork-lid-p8`) — handle on the right. */
-const MUG_CORK_LID_ID = 'mug-cork-lid';
-/** Display-only nudge for storefront cards/PDP; not applied in customizer/admin. */
-const MUG_CORK_LID_CATALOG_X_SHIFT = 5.5;
-const MUG_CORK_LID_CATALOG_Y_SHIFT = 3;
+/** Shift spot overlays from unwrap coords onto the mug-classic photo wall. */
+export function adjustClassicMugPhotoPlacement(
+  placement: OverlayPlacement,
+  productType: ProductType,
+  productId?: string,
+): OverlayPlacement {
+  if (productType !== 'mug') return placement;
+  if (!isClassicMugPhotoProduct(productId)) return placement;
+  if (placement.scale >= MUG_WRAP_SCALE_THRESHOLD) return placement;
+
+  return shiftClassicMugUnwrapToPhotoWall(placement);
+}
+
+/** Patch / window mugs use a different print zone on the photo. */
+const MUG_CATALOG_PHOTO_SKIP = new Set(['mug-red-patch', 'mug-window-blue']);
+
+type MugCatalogPhotoTweak = { x: number; y: number; scale: number };
+
+/** Extra offset vs mug-classic photo after unwrap remap (catalog cards only). */
+function resolveMugCatalogPhotoTweak(productId: string): MugCatalogPhotoTweak {
+  if (productId.startsWith('mug-inner-')) {
+    return { x: 0, y: 0, scale: 1 };
+  }
+  if (
+    productId === 'mug-gold-handle' ||
+    productId === 'mug-chrome-handle' ||
+    productId === 'mug-football-handle'
+  ) {
+    return { x: -0.5, y: -1, scale: 0.92 };
+  }
+  if (productId === 'mug-cork-lid' || productId === 'mug-heart-handle') {
+    return { x: 0, y: -5, scale: 1 };
+  }
+  if (productId.startsWith('mug-inside-')) {
+    return { x: 0, y: -3, scale: 0.94 };
+  }
+  return { x: 0, y: -1, scale: 0.95 };
+}
 
 /**
- * Shift overlays on the cork-lid product photo mockup. Admin placement and the
- * customizer unwrap/3D editor keep {@link resolveOverlayPlacementForSide} as-is.
+ * Storefront catalog / designs grid: admin placement is tuned on mug-classic;
+ * other side-photo mugs remap unwrap coords then apply a light per-style tweak.
  */
+export function adjustMugCatalogPhotoPlacement(
+  placement: OverlayPlacement,
+  productType: ProductType,
+  productId: string | undefined,
+): OverlayPlacement {
+  if (productType !== 'mug' || !productId) return placement;
+  if (placement.scale >= MUG_WRAP_SCALE_THRESHOLD) return placement;
+  if (MUG_CATALOG_PHOTO_SKIP.has(productId)) return placement;
+  if (productId === 'mug-classic') return placement;
+
+  const remapped = shiftClassicMugUnwrapToPhotoWall(placement);
+  const tweak = resolveMugCatalogPhotoTweak(productId);
+
+  return {
+    scale: roundPlacementCoord(remapped.scale * tweak.scale),
+    position: {
+      x: roundPlacementCoord(remapped.position.x + tweak.x),
+      y: roundPlacementCoord(remapped.position.y + tweak.y),
+    },
+  };
+}
+
+/** @deprecated Use {@link adjustMugCatalogPhotoPlacement} */
 export function adjustMugCorkLidCatalogPhotoPlacement(
   placement: OverlayPlacement,
   productId: string | undefined,
 ): OverlayPlacement {
-  if (productId !== MUG_CORK_LID_ID) return placement;
-
-  return {
-    scale: placement.scale,
-    position: {
-      x: roundPlacementCoord(placement.position.x - MUG_CORK_LID_CATALOG_X_SHIFT),
-      y: roundPlacementCoord(placement.position.y + MUG_CORK_LID_CATALOG_Y_SHIFT),
-    },
-  };
+  return adjustMugCatalogPhotoPlacement(placement, 'mug', productId);
 }
 
 /**

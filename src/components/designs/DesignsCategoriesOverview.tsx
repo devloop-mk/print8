@@ -15,6 +15,7 @@ import {
 } from '@/lib/designs/design-nav';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
+import { resolveAssetUrl } from '@/lib/storage/asset-url';
 
 const categoryAccents: Record<
   DesignCategory,
@@ -100,7 +101,7 @@ export async function DesignsCategoriesOverview({
                   )}
                 >
                   <Image
-                    src={cover}
+                    src={resolveAssetUrl(cover)}
                     alt={title}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
