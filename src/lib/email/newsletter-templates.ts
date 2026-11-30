@@ -13,7 +13,10 @@ export type NewsletterTemplateId =
 
 export type NewsletterTemplateLocaleCopy = {
   subject: string;
-  /** Plain text; blank line = new paragraph. Wrapped in branded HTML on send. */
+  /**
+   * Plain text; blank line = new paragraph. Optional: `##` heading, `-` bullets,
+   * `>>>` highlight (first line = title), `---` divider.
+   */
   body: string;
   headline: string;
   subtitle: string;
@@ -37,6 +40,8 @@ export type NewsletterTemplate = {
     ctaLabelMk: string;
     ctaLabelEn: string;
   };
+  /** Business / one-to-one catalog mail — no list footer or unsubscribe link. */
+  hideUnsubscribeFooter?: boolean;
   mk: NewsletterTemplateLocaleCopy;
   en: NewsletterTemplateLocaleCopy;
 };
@@ -53,6 +58,7 @@ export const NEWSLETTER_TEMPLATES: NewsletterTemplate[] = [
       ctaLabelMk: 'Преземи PDF каталог',
       ctaLabelEn: 'Download catalog (PDF)',
     },
+    hideUnsubscribeFooter: true,
     mk: {
       subject: 'PRINT8 | Новогодишен каталог – деловни подароци и брендирани производи',
       headline: 'Новогодишен каталог – деловни подароци и брендирани производи',
@@ -61,15 +67,21 @@ export const NEWSLETTER_TEMPLATES: NewsletterTemplate[] = [
 
 Во пресрет на новогодишните празници, со особено задоволство Ви го претставуваме новогодишниот каталог на PRINT8.
 
-За Вас подготвивме разновидна понуда на деловни подароци и промотивни производи – календари, пенкала, нотеси, приврзоци, текстил и многу други производи со можност за персонализирано брендирање.
+## Што ќе најдете во понудата
+
+- Календари, пенкала, нотеси и приврзоци
+- Текстил и рекламни материјали
+- Производи со персонализирано брендирање по ваши барања
 
 Како млад бизнис, веруваме дека успешните соработки започнуваат со доверба, квалитет и посветеност. Секоја нова соработка за нас е поттик за понатамошен раст и развој.
 
-За Ваше полесно разгледување, каталогот е достапен на веб-линкот подолу, а актуелниот PDF можете да го преземете со копчето „Преземи PDF каталог“. Линкот секогаш води кон најновата верзија на каталогот.
+>>> Како да го разгледате каталогот
+Кликнете на копчето подолу за веб-верзија на каталогот.
+Актуелниот PDF го преземате со „Преземи PDF каталог“ — линкот секогаш ја враќа најновата верзија.
 
-Се надеваме дека во нашата понуда ќе пронајдете нешто соодветно за Вашите вработени, клиенти и деловни партнери.
+---
 
-Со задоволство стоиме на располагање за дополнителни информации и индивидуални понуди.
+Се надеваме дека во нашата понуда ќе пронајдете нешто соодветно за вработените, клиентите и деловните партнери. Стоиме на располагање за дополнителни информации и индивидуални понуди.
 
 Ви благодариме за одвоеното време и можноста да Ви се претставиме.
 
@@ -88,15 +100,21 @@ export const NEWSLETTER_TEMPLATES: NewsletterTemplate[] = [
 
 Ahead of the New Year holidays, we are pleased to present PRINT8’s New Year catalog.
 
-We have prepared a varied offer of business gifts and promotional products – calendars, pens, notebooks, keychains, textiles and many other products with personalized branding.
+## What you will find
+
+- Calendars, pens, notebooks and keychains
+- Textiles and promotional materials
+- Products with branding tailored to your needs
 
 As a young business, we believe successful partnerships start with trust, quality and dedication. Every new collaboration is an incentive for our further growth.
 
-For easier browsing, use the web link below; the PDF download button always serves the latest catalog version.
+>>> How to browse the catalog
+Use the button below for the web catalog.
+Download the current PDF with “Download catalog (PDF)” — the link always serves the latest version.
 
-We hope you will find something suitable for your employees, clients and business partners.
+---
 
-We are happy to provide additional information and individual quotes.
+We hope you will find something suitable for employees, clients and business partners. We are happy to provide additional information and individual quotes.
 
 Thank you for your time and the opportunity to introduce ourselves.
 

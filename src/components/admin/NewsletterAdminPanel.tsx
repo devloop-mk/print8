@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { adminStrings } from '@/lib/admin/strings';
+import { parseNewsletterBodyBlocks } from '@/lib/email/newsletter-email';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 
@@ -62,6 +63,17 @@ export function NewsletterAdminPanel() {
   const [testLocale, setTestLocale] = useState<'mk' | 'en'>('mk');
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [newSubscriberEmails, setNewSubscriberEmails] = useState('');
+  const [newSubscriberLocale, setNewSubscriberLocale] = useState<'mk' | 'en' | ''>(
+    '',
+  );
+  const [addingSubscribers, setAddingSubscribers] = useState(false);
+  const [addSubscriberMessage, setAddSubscriberMessage] = useState<string | null>(
+    null,
+  );
+  const [addSubscriberError, setAddSubscriberError] = useState<string | null>(
+    null,
+  );
 
   async function load() {
     setLoading(true);
@@ -108,14 +120,7 @@ export function NewsletterAdminPanel() {
     });
   }
 
-  const previewParagraphs = useMemo(
-    () =>
-      body
-        .split(/\n{2,}/)
-        .map((block) => block.trim())
-        .filter(Boolean),
-    [body],
-  );
+  const previewBlocks = useMemo(() => parseNewsletterBodyBlocks(body), [body]);
 
   const previewHero = useMemo(
     () => templates.find((item) => item.id === templateId)?.heroImagePath ?? null,
@@ -223,6 +228,79 @@ export function NewsletterAdminPanel() {
     }
   }
 
+  async function handleAddSubscribers() {
+    if (addingSubscribers) return;
+    const emails = newSubscriberEmails.trim();
+    if (!emails) {
+      setAddSubscriberError(t.addSubscribersRequired);
+      return;
+    }
+
+    setAddingSubscribers(true);
+    setAddSubscriberMessage(null);
+    setAddSubscriberError(null);
+
+    try {
+      const res = await fetch('/api/admin/newsletter/subscribers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          emails,
+          locale: newSubscriberLocale || null,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setAddSubscriberError(
+          typeof data.error === 'string' ? data.error : t.addSubscribersError,
+        );
+        return;
+      }
+
+      const created = Number(data.created ?? 0);
+      const alreadyActive = Number(data.alreadyActive ?? 0);
+      let success = t.addSubscribersSuccess
+        .replace('{created}', String(created))
+        .replace('{alreadyActive}', String(alreadyActive));
+
+      const invalid = Array.isArray(data.invalid)
+        ? (data.invalid as string[]).filter(Boolean)
+        : [];
+      if (invalid.length > 0) {
+        success += ` ${t.addSubscribersInvalid.replace('{list}', invalid.join(', '))}`;
+      }
+
+      setAddSubscriberMessage(success);
+      setNewSubscriberEmails('');
+
+      const countsRes = await fetch('/api/admin/newsletter');
+      if (countsRes.ok) {
+        const countsData = await countsRes.json();
+        setCounts(countsData.counts);
+        if (Array.isArray(countsData.subscribers)) {
+          const rows = countsData.subscribers as SubscriberRow[];
+          setSubscribers(rows);
+          const newActiveIds = new Set(
+            (data.subscribers as SubscriberRow[] | undefined)
+              ?.filter((row) => row.status === 'active')
+              .map((row) => row.id) ?? [],
+          );
+          if (newActiveIds.size > 0) {
+            setSelectedIds((current) => {
+              const next = new Set(current);
+              for (const id of newActiveIds) next.add(id);
+              return next;
+            });
+          }
+        }
+      }
+    } catch {
+      setAddSubscriberError(t.addSubscribersError);
+    } finally {
+      setAddingSubscribers(false);
+    }
+  }
+
   async function handleTestSend() {
     if (sending || testing) return;
     if (!testEmail.trim()) {
@@ -268,6 +346,62 @@ export function NewsletterAdminPanel() {
             {loading ? '…' : counts.unsubscribed}
           </p>
         </div>
+      </div>
+
+      <div className="border border-ink-200 bg-white p-4 sm:p-6">
+        <h2 className="text-lg font-semibold text-ink-900">
+          {t.addSubscribersTitle}
+        </h2>
+        <p className="mt-1 text-xs text-ink-500">{t.addSubscribersHelp}</p>
+        <div className="mt-4 grid gap-3 lg:grid-cols-[1fr_auto_auto] lg:items-end">
+          <div>
+            <label className="mb-1 block text-sm font-medium text-ink-700">
+              {t.addSubscribersEmails}
+            </label>
+            <textarea
+              value={newSubscriberEmails}
+              onChange={(e) => setNewSubscriberEmails(e.target.value)}
+              rows={3}
+              placeholder={t.addSubscribersEmailsPlaceholder}
+              className="w-full border border-ink-300 px-3 py-2 text-sm"
+            />
+          </div>
+          <div className="min-w-[140px]">
+            <label className="mb-1 block text-sm font-medium text-ink-700">
+              {t.addSubscribersLocale}
+            </label>
+            <select
+              value={newSubscriberLocale}
+              onChange={(e) => {
+                const v = e.target.value;
+                setNewSubscriberLocale(v === 'en' ? 'en' : v === 'mk' ? 'mk' : '');
+              }}
+              className="w-full border border-ink-300 px-3 py-2 text-sm"
+            >
+              <option value="">{t.addSubscribersLocaleAuto}</option>
+              <option value="mk">MK</option>
+              <option value="en">EN</option>
+            </select>
+          </div>
+          <Button
+            type="button"
+            loading={addingSubscribers}
+            disabled={addingSubscribers}
+            onClick={() => void handleAddSubscribers()}
+          >
+            {t.addSubscribersSubmit}
+          </Button>
+        </div>
+        {addSubscriberError ? (
+          <p className="mt-3 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+            {addSubscriberError}
+          </p>
+        ) : null}
+        {addSubscriberMessage ? (
+          <p className="mt-3 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+            {addSubscriberMessage}
+          </p>
+        ) : null}
       </div>
 
       <form
@@ -512,12 +646,76 @@ export function NewsletterAdminPanel() {
                   />
                 ) : null}
                 <div className="space-y-3 px-4 py-4 text-sm leading-relaxed text-ink-800">
-                  {previewParagraphs.length > 0 ? (
-                    previewParagraphs.map((paragraph, index) => (
-                      <p key={index} className="whitespace-pre-wrap">
-                        {paragraph}
-                      </p>
-                    ))
+                  {previewBlocks.length > 0 ? (
+                    previewBlocks.map((block, index) => {
+                      switch (block.kind) {
+                        case 'divider':
+                          return (
+                            <hr
+                              key={index}
+                              className="border-0 border-t border-ink-200"
+                            />
+                          );
+                        case 'heading':
+                          return (
+                            <div key={index}>
+                              <p className="text-base font-bold text-[#225376]">
+                                {block.title}
+                              </p>
+                              {block.lines.length > 0 ? (
+                                <p className="mt-2 whitespace-pre-wrap">
+                                  {block.lines.join('\n')}
+                                </p>
+                              ) : null}
+                            </div>
+                          );
+                        case 'list':
+                          return (
+                            <ul
+                              key={index}
+                              className="list-none space-y-1.5 rounded-md border border-ink-200 border-l-4 border-l-[#2f7cb2] bg-ink-50/80 px-3 py-3"
+                            >
+                              {block.items.map((item) => (
+                                <li
+                                  key={item}
+                                  className="flex gap-2 text-[13px] leading-snug"
+                                >
+                                  <span className="font-bold text-[#2f7cb2]">
+                                    •
+                                  </span>
+                                  <span>{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          );
+                        case 'highlight':
+                          return (
+                            <div
+                              key={index}
+                              className="rounded-md border border-[#fcd9bd] border-l-4 border-l-[#e85d04] bg-[#fff8f3] px-3 py-3"
+                            >
+                              {block.lines[0] ? (
+                                <p className="text-[13px] font-bold text-[#225376]">
+                                  {block.lines[0]}
+                                </p>
+                              ) : null}
+                              {block.lines.length > 1 ? (
+                                <p className="mt-1 whitespace-pre-wrap text-[13px] leading-relaxed">
+                                  {block.lines.slice(1).join('\n')}
+                                </p>
+                              ) : null}
+                            </div>
+                          );
+                        case 'paragraph':
+                          return (
+                            <p key={index} className="whitespace-pre-wrap">
+                              {block.lines.join('\n')}
+                            </p>
+                          );
+                        default:
+                          return null;
+                      }
+                    })
                   ) : (
                     <p className="text-ink-400">{t.bodyPlaceholder}</p>
                   )}
@@ -533,7 +731,7 @@ export function NewsletterAdminPanel() {
                 <div className="border-t border-ink-200 bg-ink-50 px-4 py-4 text-[13px] leading-relaxed text-ink-800">
                   <p className="font-bold">PRINT8</p>
                   <p className="mt-1">Тел: 074 606 906</p>
-                  <p>print8@gmail.com · print8mk@hotmail.com</p>
+                  <p>print8mk@gmail.com · print8mk@hotmail.com</p>
                   <p>www.print8.mk</p>
                 </div>
               </div>
@@ -630,7 +828,7 @@ export function NewsletterAdminPanel() {
                 type="email"
                 value={testEmail}
                 onChange={(e) => setTestEmail(e.target.value)}
-                placeholder="print8@gmail.com"
+                placeholder="print8mk@gmail.com"
                 className="w-full border border-ink-300 px-3 py-2 text-sm"
               />
             </div>

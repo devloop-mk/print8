@@ -75,7 +75,8 @@ export const adminStrings = {
     headline: 'Наслов во е-маилот',
     emailSubtitle: 'Поднаслов',
     body: 'Содржина',
-    bodyPlaceholder: 'Напишете ја пораката. Празна линија = нов пасус.',
+    bodyPlaceholder:
+      'Празна линија = нов пасус. ## наслов, - ставка (листа), >>> истакнат блок, --- линија.',
     bodyEnPlaceholder: 'Optional English body. Falls back to MK if empty.',
     ctaLabel: 'CTA копче (MK)',
     ctaLabelEn: 'CTA button (EN)',
@@ -106,6 +107,19 @@ export const adminStrings = {
     empty: 'Нема претплатници.',
     statusActive: 'Активен',
     statusUnsubscribed: 'Откажан',
+    addSubscribersTitle: 'Додај претплатници',
+    addSubscribersHelp:
+      'Внесете една или повеќе е-адреси (одвоено со празно место, запирка или нов ред). Веќе активните остануваат непроменети; откажаните се реактивираат.',
+    addSubscribersEmails: 'Е-пошта',
+    addSubscribersEmailsPlaceholder: 'klijent@example.com, drug@firma.mk',
+    addSubscribersLocale: 'Јазик (за нови)',
+    addSubscribersLocaleAuto: 'Без преференца',
+    addSubscribersSubmit: 'Додај',
+    addSubscribersSuccess:
+      'Додадени/реактивирани: {created}. Веќе активни: {alreadyActive}.',
+    addSubscribersInvalid: 'Невалидни: {list}',
+    addSubscribersError: 'Неуспешно додавање.',
+    addSubscribersRequired: 'Внесете барем една е-адреса.',
   },
   coupons: {
     nav: 'Купони',

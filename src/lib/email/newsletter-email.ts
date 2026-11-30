@@ -22,17 +22,143 @@ export function buildNewsletterUnsubscribeUrl(
   return `${getCanonicalSiteUrl()}${localePath(resolved, '/newsletter/unsubscribe')}?token=${encodeURIComponent(token)}`;
 }
 
-export function toNewsletterHtmlParagraphs(body: string) {
-  return body
-    .split(/\n{2,}/)
-    .map((block) => {
-      const lines = block
-        .split('\n')
-        .map((line) => escapeHtml(line))
-        .join('<br/>');
-      return `<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:${BRAND.ink};">${lines}</p>`;
-    })
+/** Plain-text blocks for admin preview (same rules as HTML body). */
+export type NewsletterBodyBlock =
+  | { kind: 'paragraph'; lines: string[] }
+  | { kind: 'heading'; title: string; lines: string[] }
+  | { kind: 'list'; items: string[] }
+  | { kind: 'highlight'; lines: string[] }
+  | { kind: 'divider' };
+
+const HIGHLIGHT_PREFIX = /^>>>\s*/;
+const HEADING_PREFIX = /^##\s+/;
+const LIST_ITEM_PREFIX = /^[-•]\s+/;
+
+function splitNewsletterBodyBlocks(body: string): NewsletterBodyBlock[] {
+  const rawBlocks = body.split(/\n{2,}/).map((block) => block.trim()).filter(Boolean);
+  const blocks: NewsletterBodyBlock[] = [];
+
+  for (const block of rawBlocks) {
+    if (block === '---') {
+      blocks.push({ kind: 'divider' });
+      continue;
+    }
+
+    const lines = block.split('\n').map((line) => line.trimEnd());
+
+    if (HIGHLIGHT_PREFIX.test(lines[0] ?? '')) {
+      const content = lines.map((line, index) =>
+        index === 0 ? line.replace(HIGHLIGHT_PREFIX, '') : line,
+      );
+      blocks.push({ kind: 'highlight', lines: content.filter((l) => l.length > 0) });
+      continue;
+    }
+
+    if (HEADING_PREFIX.test(lines[0] ?? '')) {
+      const title = (lines[0] ?? '').replace(HEADING_PREFIX, '').trim();
+      const rest = lines.slice(1).filter((line) => line.trim().length > 0);
+      blocks.push({ kind: 'heading', title, lines: rest });
+      continue;
+    }
+
+    const nonEmpty = lines.filter((line) => line.trim().length > 0);
+    if (
+      nonEmpty.length > 0 &&
+      nonEmpty.every((line) => LIST_ITEM_PREFIX.test(line.trim()))
+    ) {
+      blocks.push({
+        kind: 'list',
+        items: nonEmpty.map((line) => line.trim().replace(LIST_ITEM_PREFIX, '')),
+      });
+      continue;
+    }
+
+    blocks.push({ kind: 'paragraph', lines: nonEmpty });
+  }
+
+  return blocks;
+}
+
+export function parseNewsletterBodyBlocks(body: string): NewsletterBodyBlock[] {
+  return splitNewsletterBodyBlocks(body);
+}
+
+function paragraphHtml(lines: string[], marginBottom = '14px') {
+  const inner = lines.map((line) => escapeHtml(line)).join('<br/>');
+  return `<p style="margin:0 0 ${marginBottom};font-size:15px;line-height:1.65;color:${BRAND.ink};">${inner}</p>`;
+}
+
+function listBlockHtml(items: string[]) {
+  const rows = items
+    .map(
+      (item) => `<tr>
+        <td valign="top" width="18" style="padding:0 0 8px;font-size:15px;line-height:1.5;color:${BRAND.primary};">•</td>
+        <td style="padding:0 0 8px;font-size:15px;line-height:1.55;color:${BRAND.ink};">${escapeHtml(item)}</td>
+      </tr>`,
+    )
     .join('');
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;border-collapse:collapse;">
+    <tr>
+      <td style="padding:14px 16px 6px;background:${BRAND.surface};border:1px solid ${BRAND.border};border-left:4px solid ${BRAND.primary};border-radius:6px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">${rows}</table>
+      </td>
+    </tr>
+  </table>`;
+}
+
+function highlightBlockHtml(lines: string[]) {
+  const title = lines[0] ?? '';
+  const rest = lines.slice(1);
+  const titleHtml = title
+    ? `<p style="margin:0 0 ${rest.length ? '8px' : '0'};font-size:14px;font-weight:700;line-height:1.4;color:${BRAND.primaryDark};">${escapeHtml(title)}</p>`
+    : '';
+  const restHtml =
+    rest.length > 0
+      ? `<p style="margin:0;font-size:14px;line-height:1.6;color:${BRAND.ink};">${rest.map((line) => escapeHtml(line)).join('<br/>')}</p>`
+      : '';
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;border-collapse:collapse;">
+    <tr>
+      <td style="padding:16px 18px;background:#fff8f3;border:1px solid #fcd9bd;border-left:4px solid ${BRAND.accent};border-radius:6px;">
+        ${titleHtml}${restHtml}
+      </td>
+    </tr>
+  </table>`;
+}
+
+function headingBlockHtml(title: string, lines: string[]) {
+  const head = `<h2 style="margin:22px 0 10px;font-size:17px;line-height:1.35;font-weight:700;color:${BRAND.primaryDark};">${escapeHtml(title)}</h2>`;
+  const follow =
+    lines.length > 0 ? paragraphHtml(lines, '16px') : '';
+  return head + follow;
+}
+
+function dividerHtml() {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 18px;border-collapse:collapse;">
+    <tr>
+      <td style="height:1px;line-height:1px;font-size:0;background:${BRAND.border};">&nbsp;</td>
+    </tr>
+  </table>`;
+}
+
+function blockToHtml(block: NewsletterBodyBlock): string {
+  switch (block.kind) {
+    case 'divider':
+      return dividerHtml();
+    case 'list':
+      return listBlockHtml(block.items);
+    case 'highlight':
+      return highlightBlockHtml(block.lines);
+    case 'heading':
+      return headingBlockHtml(block.title, block.lines);
+    case 'paragraph':
+      return paragraphHtml(block.lines);
+    default:
+      return '';
+  }
+}
+
+export function toNewsletterHtmlParagraphs(body: string) {
+  return splitNewsletterBodyBlocks(body).map(blockToHtml).join('');
 }
 
 function resolveLocale(locale: string | null | undefined): Locale {
@@ -71,9 +197,11 @@ export function buildBrandedNewsletterHtml(options: {
   pdfDownloadLabel?: string;
   pdfDownloadUrl?: string;
   heroImageUrl?: string;
-  unsubscribeUrl: string;
+  unsubscribeUrl?: string;
+  hideUnsubscribeFooter?: boolean;
 }) {
   const isMk = options.locale !== 'en';
+  const showUnsubscribeFooter = !options.hideUnsubscribeFooter;
   const unsubscribeLabel = isMk ? 'Откажи ја претплатата' : 'Unsubscribe';
   const footerNote = isMk
     ? 'Го добивате овој е-маил бидејќи се претплативте на Print 8.'
@@ -162,7 +290,7 @@ export function buildBrandedNewsletterHtml(options: {
                 ${phoneLabel}: <a href="tel:+38974606906" style="color:${BRAND.primary};text-decoration:none;">074 606 906</a>
               </p>
               <p style="margin:0 0 4px;font-size:13px;line-height:1.55;color:${BRAND.ink};">
-                <a href="mailto:print8@gmail.com" style="color:${BRAND.primary};text-decoration:none;">print8@gmail.com</a>
+                <a href="mailto:print8mk@gmail.com" style="color:${BRAND.primary};text-decoration:none;">print8mk@gmail.com</a>
                 &nbsp;·&nbsp;
                 <a href="mailto:print8mk@hotmail.com" style="color:${BRAND.primary};text-decoration:none;">print8mk@hotmail.com</a>
               </p>
@@ -171,14 +299,18 @@ export function buildBrandedNewsletterHtml(options: {
               </p>
             </td>
           </tr>
-          <tr>
+          ${
+            showUnsubscribeFooter
+              ? `<tr>
             <td style="padding:16px 32px 22px;background:${BRAND.surface};">
               <p style="margin:0 0 8px;font-size:12px;line-height:1.5;color:${BRAND.muted};">${escapeHtml(footerNote)}</p>
               <p style="margin:0;font-size:12px;">
-                <a href="${options.unsubscribeUrl}" style="color:${BRAND.primary};">${unsubscribeLabel}</a>
+                <a href="${escapeHtml(options.unsubscribeUrl ?? '#')}" style="color:${BRAND.primary};">${unsubscribeLabel}</a>
               </p>
             </td>
-          </tr>
+          </tr>`
+              : ''
+          }
         </table>
       </td>
     </tr>
@@ -297,16 +429,23 @@ export async function sendNewsletterBroadcast(
     throw new Error('BREVO_API_KEY is not configured');
   }
 
+  const templateForSend = getNewsletterTemplate(input.templateId);
+  const hideUnsubscribeFooter = Boolean(
+    templateForSend?.hideUnsubscribeFooter,
+  );
+
   const outcomes = await mapPool(
     input.recipients,
     NEWSLETTER_SEND_CONCURRENCY,
     async (recipient) => {
       const locale = resolveLocale(recipient.locale);
       const copy = resolveCopyForRecipient(input, locale);
-      const unsubscribeUrl = buildNewsletterUnsubscribeUrl(
-        recipient.unsubscribeToken,
-        locale,
-      );
+      const unsubscribeUrl = hideUnsubscribeFooter
+        ? undefined
+        : buildNewsletterUnsubscribeUrl(
+            recipient.unsubscribeToken,
+            locale,
+          );
 
       const siteOrigin = getCanonicalSiteUrl();
       const pdfDownloadUrl = copy.pdfDownloadLabel
@@ -327,6 +466,7 @@ export async function sendNewsletterBroadcast(
         pdfDownloadUrl,
         heroImageUrl: copy.heroImageUrl,
         unsubscribeUrl,
+        hideUnsubscribeFooter,
       });
 
       try {
@@ -335,9 +475,11 @@ export async function sendNewsletterBroadcast(
           to: recipient.email,
           subject: copy.subject,
           html,
-          headers: {
-            'List-Unsubscribe': `<${unsubscribeUrl}>`,
-          },
+          headers: unsubscribeUrl
+            ? {
+                'List-Unsubscribe': `<${unsubscribeUrl}>`,
+              }
+            : undefined,
         });
         return result.ok;
       } catch (error) {
