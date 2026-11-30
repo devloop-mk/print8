@@ -1,4 +1,4 @@
-import { transparentMugsPackTemplates } from '@/lib/data/transparent-mugs-pack';
+﻿import { transparentMugsPackTemplates } from '@/lib/data/transparent-mugs-pack';
 import { drinkwarePackTemplates } from '@/lib/data/drinkware-pack';
 import { babyPackTemplates } from '@/lib/data/baby-pack';
 import { christmasBabyPackTemplates } from '@/lib/data/christmas-baby-pack';
@@ -1517,8 +1517,13 @@ export const products: Product[] = [
     nameKey: 'tshirtWomenFitted',
     image: getWomenTshirtMockupPath('bela', 'front'),
     colorsImages: buildWomenTshirtColorImages(),
-    /** Fallback when printPackage missing â€” matches front-small. */
-    basePrice: 500,
+    /** Fallback when printPackage missing — matches front-small. */
+    basePrice: 550,
+    compareAtPrice: 650,
+    tshirtPricing: {
+      front: { small: 550, medium: 600, large: 650 },
+      backSurcharge: { small: 50, medium: 100, large: 150 },
+    },
     colors: TSHIRT_WOMEN_COLOR_HEXES,
     sizes: ['XS', 'S', 'M', 'L', 'XL'],
     sides: ['front', 'back'],
@@ -1531,13 +1536,15 @@ export const products: Product[] = [
     nameKey: 'tshirtKids',
     image: getKidsTshirtMockupPath('bela', 'front'),
     colorsImages: buildKidsTshirtColorImages(),
-    /** Fallback when printPackage missing â€” matches front-small. */
-    basePrice: 500,
+    /** Fallback when printPackage missing — matches front-small. */
+    basePrice: 550,
+    compareAtPrice: 650,
     colors: TSHIRT_KIDS_COLOR_HEXES,
     sizes: ['2-3', '4-5', '6-7', '8-9', '10-12', '12-14'],
     sides: ['front', 'back'],
     tshirtPricing: {
-      front: { small: 500, medium: 550, large: 550 },
+      front: { small: 550, medium: 600, large: 650 },
+      backSurcharge: { small: 50, medium: 100, large: 150 },
     },
   },
   {

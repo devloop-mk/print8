@@ -68,7 +68,7 @@ const WHITE_SIDES = {
 } as const;
 
 const HOODIE_GENERATED_MOCKUP_VERSION = 9;
-const HOODIE_ZIP_HOOD_MOCKUP_VERSION = 3;
+const HOODIE_ZIP_HOOD_MOCKUP_VERSION = 4;
 
 function generatedHoodieSides(slug: string) {
   const version = `?v=${HOODIE_GENERATED_MOCKUP_VERSION}`;

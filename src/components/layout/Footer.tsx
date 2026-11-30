@@ -164,6 +164,17 @@ export function Footer() {
       <div className="relative border-t border-ink-800 bg-ink-950/80 py-4 text-center text-xs font-medium uppercase tracking-wider">
         © {new Date().getFullYear()} Print 8. {t('rights')}
       </div>
+      <div className="relative border-t border-ink-900 bg-black py-3 text-center text-xs text-ink-500">
+        <span>{t('madeBy')}</span>{' '}
+        <a
+          href="https://devloop.mk"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-brand-400 transition hover:text-brand-300"
+        >
+          devloop.mk
+        </a>
+      </div>
     </footer>
   );
 }

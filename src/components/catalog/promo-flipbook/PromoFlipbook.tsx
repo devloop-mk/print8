@@ -505,14 +505,16 @@ export function PromoFlipbook() {
       ) {
         playPromoFlipbookPageTurnSound(flipSoundOnRef.current);
       }
-      if (!busy) requestAnimationFrame(refitIfIdle);
+      if (!busy) {
+        // Wait for PageFlip to settle layout before measuring text (mobile).
+        requestAnimationFrame(() => requestAnimationFrame(refitIfIdle));
+      }
     });
 
     pageFlip.on('flip', (event) => {
       const index = Number(event.data) || 0;
       setPageIndex(index);
       writePromoCatalogPageIndex(index);
-      requestAnimationFrame(refitIfIdle);
     });
 
     flipRef.current = pageFlip;

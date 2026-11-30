@@ -3886,7 +3886,8 @@
     "contact": "Contact",
     "legal": "Legal",
     "newsletterTitle": "Newsletter",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "madeBy": "Made by"
   },
   "orderStatus": {
     "title": "Order status",
