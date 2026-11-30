@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { NextRequest, NextResponse } from 'next/server';
 import {
+  getNewsletterCatalogPdfCdnUrl,
   NEWSLETTER_CATALOG_PDF_FILENAME,
   NEWSLETTER_CATALOG_PDF_PUBLIC_FALLBACK,
   NEWSLETTER_CATALOG_PDF_R2_KEY,
@@ -24,22 +25,71 @@ async function loadCatalogPdfBytes(): Promise<{
   body: Buffer;
   contentType: string;
 }> {
+  const failures: string[] = [];
+
   if (isR2Configured()) {
     try {
       const object = await r2GetObject(NEWSLETTER_CATALOG_PDF_R2_KEY);
-      return {
-        body: object.body,
-        contentType: object.contentType ?? 'application/pdf',
-      };
+      if (object.body.length > 0) {
+        return {
+          body: object.body,
+          contentType: object.contentType ?? 'application/pdf',
+        };
+      }
+      failures.push('r2: empty object');
     } catch (error) {
-      if (!isR2NoSuchKeyError(error)) throw error;
+      const label = isR2NoSuchKeyError(error) ? 'r2: NoSuchKey' : 'r2: read error';
+      failures.push(
+        `${label}${error instanceof Error ? `: ${error.message}` : ''}`,
+      );
     }
+  } else {
+    failures.push('r2: not configured');
   }
 
   const relative = NEWSLETTER_CATALOG_PDF_PUBLIC_FALLBACK.replace(/^\/+/, '');
   const filePath = path.join(process.cwd(), 'public', relative);
-  const body = await readFile(filePath);
-  return { body, contentType: 'application/pdf' };
+  try {
+    const body = await readFile(filePath);
+    if (body.length > 0) {
+      return { body, contentType: 'application/pdf' };
+    }
+    failures.push('local: empty file');
+  } catch (error) {
+    failures.push(
+      `local: missing${error instanceof Error ? `: ${error.message}` : ''}`,
+    );
+  }
+
+  const cdnUrl = getNewsletterCatalogPdfCdnUrl();
+  if (cdnUrl) {
+    try {
+      const response = await fetch(cdnUrl, {
+        signal: AbortSignal.timeout(120_000),
+      });
+      if (response.ok) {
+        const bytes = Buffer.from(await response.arrayBuffer());
+        if (bytes.length > 0) {
+          return {
+            body: bytes,
+            contentType:
+              response.headers.get('content-type') ?? 'application/pdf',
+          };
+        }
+        failures.push('cdn: empty body');
+      } else {
+        failures.push(`cdn: HTTP ${response.status}`);
+      }
+    } catch (error) {
+      failures.push(
+        `cdn: fetch failed${error instanceof Error ? `: ${error.message}` : ''}`,
+      );
+    }
+  } else {
+    failures.push('cdn: NEXT_PUBLIC_ASSETS_CDN_URL unset');
+  }
+
+  throw new Error(`Catalog PDF unavailable (${failures.join('; ')})`);
 }
 
 export async function GET(request: NextRequest) {
@@ -78,7 +128,23 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const signedOk = verifyNewsletterCatalogPdfSignature(token, sig);
+    let signedOk = false;
+    try {
+      signedOk = verifyNewsletterCatalogPdfSignature(token, sig);
+    } catch (verifyError) {
+      console.error(
+        '[newsletter] catalog-pdf signature verify failed',
+        verifyError,
+      );
+      return NextResponse.json(
+        {
+          error: 'Server configuration error',
+          code: 'server_misconfigured',
+        },
+        { status: 503 },
+      );
+    }
+
     const ip = getClientIp(request);
 
     if (!signedOk) {
@@ -123,9 +189,16 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
+    const message = error instanceof Error ? error.message : 'Download failed';
+    const missingCatalog = message.includes('Catalog PDF unavailable');
     console.error('[newsletter] catalog-pdf download failed', error);
     return NextResponse.json(
-      { error: 'Download failed', code: 'download_failed' },
+      {
+        error: missingCatalog
+          ? 'Catalog file is not available yet'
+          : 'Download failed',
+        code: missingCatalog ? 'catalog_pdf_missing' : 'download_failed',
+      },
       { status: 503 },
     );
   }
