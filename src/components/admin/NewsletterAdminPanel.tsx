@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { adminStrings } from '@/lib/admin/strings';
 import { parseNewsletterBodyBlocks } from '@/lib/email/newsletter-email';
+import { buildNewsletterDedupeKeyFromTemplateId } from '@/lib/email/newsletter-dedupe';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 
@@ -31,6 +32,26 @@ type TemplateRow = {
   heroImagePath?: string | null;
   mk: TemplateLocaleCopy;
   en: TemplateLocaleCopy;
+};
+
+type BroadcastRow = {
+  id: string;
+  dedupeKey: string;
+  templateId: string | null;
+  subjectMk: string;
+  subjectEn: string | null;
+  sentCount: number;
+  failedCount: number;
+  skippedCount: number;
+  createdAt: string;
+};
+
+type DeliveryRow = {
+  id: string;
+  subscriberId: string;
+  email: string;
+  status: 'sent' | 'failed';
+  createdAt: string;
 };
 
 const emptyMeta = {
@@ -74,17 +95,39 @@ export function NewsletterAdminPanel() {
   const [addSubscriberError, setAddSubscriberError] = useState<string | null>(
     null,
   );
+  const [recentSends, setRecentSends] = useState<BroadcastRow[]>([]);
+  const [historyUnavailable, setHistoryUnavailable] = useState(false);
+  const [alreadySentIds, setAlreadySentIds] = useState<Set<string>>(new Set());
+  const [skipAlreadySent, setSkipAlreadySent] = useState(true);
+  const [expandedBroadcastId, setExpandedBroadcastId] = useState<string | null>(
+    null,
+  );
+  const [deliveriesByBroadcast, setDeliveriesByBroadcast] = useState<
+    Record<string, DeliveryRow[]>
+  >({});
+  const [loadingDeliveriesId, setLoadingDeliveriesId] = useState<string | null>(
+    null,
+  );
 
-  async function load() {
+  async function load(dedupeKey?: string) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/admin/newsletter');
+      const query = dedupeKey
+        ? `?dedupeKey=${encodeURIComponent(dedupeKey)}`
+        : '';
+      const res = await fetch(`/api/admin/newsletter${query}`);
       if (!res.ok) throw new Error('load failed');
       const data = await res.json();
       setCounts(data.counts);
       setSubscribers(data.subscribers ?? []);
       setTemplates(data.templates ?? []);
+      setRecentSends(data.recentSends ?? []);
+      setHistoryUnavailable(Boolean(data.historyUnavailable));
+      const sentIds = Array.isArray(data.alreadySentSubscriberIds)
+        ? (data.alreadySentSubscriberIds as string[])
+        : [];
+      setAlreadySentIds(new Set(sentIds));
     } catch {
       setError(t.loadError);
     } finally {
@@ -92,9 +135,48 @@ export function NewsletterAdminPanel() {
     }
   }
 
+  const campaignDedupeKey = useMemo(() => {
+    if (templateId) return buildNewsletterDedupeKeyFromTemplateId(templateId);
+    return null;
+  }, [templateId]);
+
   useEffect(() => {
-    void load();
-  }, []);
+    void load(campaignDedupeKey ?? undefined);
+  }, [campaignDedupeKey]);
+
+  useEffect(() => {
+    if (templateId) return;
+    if (subject.trim().length < 3 || body.trim().length < 10) {
+      setAlreadySentIds(new Set());
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      void (async () => {
+        try {
+          const res = await fetch('/api/admin/newsletter/already-sent', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              templateId: null,
+              subject,
+              body,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) return;
+          const ids = Array.isArray(data.subscriberIds)
+            ? (data.subscriberIds as string[])
+            : [];
+          setAlreadySentIds(new Set(ids));
+        } catch {
+          // history tables may be missing
+        }
+      })();
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [templateId, subject, body]);
 
   function applyTemplate(id: string) {
     setTemplateId(id);
@@ -167,6 +249,7 @@ export function NewsletterAdminPanel() {
       ctaPath: meta.ctaPath || null,
       mode,
       recipientIds: mode === 'broadcast' ? Array.from(selectedIds) : undefined,
+      skipAlreadySent: mode === 'broadcast' ? skipAlreadySent : undefined,
       testEmail: mode === 'test' ? testEmail.trim() : undefined,
       testLocale: mode === 'test' ? testLocale : undefined,
     };
@@ -187,6 +270,46 @@ export function NewsletterAdminPanel() {
       for (const id of visibleActiveIds) next.add(id);
       return next;
     });
+  }
+
+  function selectNewRecipientsOnly() {
+    const next = new Set<string>();
+    for (const item of activeSubscribers) {
+      if (!alreadySentIds.has(item.id)) next.add(item.id);
+    }
+    setSelectedIds(next);
+  }
+
+  async function toggleBroadcastHistory(broadcastId: string) {
+    if (expandedBroadcastId === broadcastId) {
+      setExpandedBroadcastId(null);
+      return;
+    }
+    setExpandedBroadcastId(broadcastId);
+    if (deliveriesByBroadcast[broadcastId]) return;
+
+    setLoadingDeliveriesId(broadcastId);
+    try {
+      const res = await fetch(
+        `/api/admin/newsletter/history?broadcastId=${encodeURIComponent(broadcastId)}`,
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return;
+      setDeliveriesByBroadcast((current) => ({
+        ...current,
+        [broadcastId]: (data.deliveries ?? []) as DeliveryRow[],
+      }));
+    } finally {
+      setLoadingDeliveriesId(null);
+    }
+  }
+
+  function formatBroadcastWhen(iso: string) {
+    try {
+      return new Date(iso).toLocaleString('mk-MK');
+    } catch {
+      return iso;
+    }
   }
 
   async function handleSend(event: React.FormEvent) {
@@ -212,15 +335,26 @@ export function NewsletterAdminPanel() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(typeof data.error === 'string' ? data.error : t.sendError);
+        if (data.code === 'all_already_sent') {
+          setError(t.allAlreadySent);
+        } else {
+          setError(typeof data.error === 'string' ? data.error : t.sendError);
+        }
         return;
       }
 
+      const skipped = Number(data.skipped ?? 0);
       setMessage(
-        t.sendSuccess
-          .replace('{sent}', String(data.sent ?? 0))
-          .replace('{failed}', String(data.failed ?? 0)),
+        skipped > 0
+          ? t.sendSuccessSkipped
+              .replace('{sent}', String(data.sent ?? 0))
+              .replace('{failed}', String(data.failed ?? 0))
+              .replace('{skipped}', String(skipped))
+          : t.sendSuccess
+              .replace('{sent}', String(data.sent ?? 0))
+              .replace('{failed}', String(data.failed ?? 0)),
       );
+      await load(campaignDedupeKey ?? undefined);
     } catch {
       setError(t.sendError);
     } finally {
@@ -346,6 +480,100 @@ export function NewsletterAdminPanel() {
             {loading ? '…' : counts.unsubscribed}
           </p>
         </div>
+      </div>
+
+      <div className="border border-ink-200 bg-white p-4 sm:p-6">
+        <h2 className="text-lg font-semibold text-ink-900">{t.historyTitle}</h2>
+        <p className="mt-1 text-xs text-ink-500">{t.historyHelp}</p>
+        {historyUnavailable ? (
+          <p className="mt-3 text-sm text-amber-800 bg-amber-50 px-3 py-2">
+            {t.historyHelp}
+          </p>
+        ) : loading && recentSends.length === 0 ? (
+          <p className="mt-3 text-sm text-ink-500">{t.loading}</p>
+        ) : recentSends.length === 0 ? (
+          <p className="mt-3 text-sm text-ink-500">{t.historyEmpty}</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-ink-100 border border-ink-200">
+            {recentSends.map((item) => {
+              const expanded = expandedBroadcastId === item.id;
+              const templateLabel = item.templateId
+                ? templates.find((tpl) => tpl.id === item.templateId)?.label ??
+                  item.templateId
+                : null;
+              const deliveries = deliveriesByBroadcast[item.id] ?? [];
+              return (
+                <li key={item.id} className="bg-white">
+                  <button
+                    type="button"
+                    onClick={() => void toggleBroadcastHistory(item.id)}
+                    className="flex w-full flex-wrap items-center justify-between gap-2 px-3 py-3 text-left hover:bg-brand-50/40"
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-ink-900">
+                        {item.subjectMk}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-ink-500">
+                        {formatBroadcastWhen(item.createdAt)}
+                        {templateLabel
+                          ? ` · ${t.historyTemplate}: ${templateLabel}`
+                          : ` · ${t.historyCustom}`}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-xs text-ink-600">
+                      {item.sentCount} {t.historySent}
+                      {item.failedCount > 0
+                        ? ` · ${item.failedCount} ${t.historyFailed}`
+                        : ''}
+                      {item.skippedCount > 0
+                        ? ` · ${item.skippedCount} ${t.historySkipped}`
+                        : ''}
+                      <span className="ml-2 font-medium text-brand-700">
+                        {expanded ? t.historyCollapse : t.historyExpand}
+                      </span>
+                    </span>
+                  </button>
+                  {expanded ? (
+                    <div className="border-t border-ink-100 bg-ink-50/50 px-3 py-3">
+                      {loadingDeliveriesId === item.id ? (
+                        <p className="text-sm text-ink-500">
+                          {t.historyLoadingDeliveries}
+                        </p>
+                      ) : deliveries.length === 0 ? (
+                        <p className="text-sm text-ink-500">{t.historyEmpty}</p>
+                      ) : (
+                        <ul className="max-h-56 overflow-y-auto divide-y divide-ink-100 border border-ink-200 bg-white text-sm">
+                          {deliveries.map((delivery) => (
+                            <li
+                              key={delivery.id}
+                              className="flex items-center justify-between gap-2 px-3 py-2"
+                            >
+                              <span className="truncate font-medium text-ink-900">
+                                {delivery.email}
+                              </span>
+                              <span
+                                className={cn(
+                                  'shrink-0 text-xs font-medium',
+                                  delivery.status === 'sent'
+                                    ? 'text-emerald-700'
+                                    : 'text-rose-700',
+                                )}
+                              >
+                                {delivery.status === 'sent'
+                                  ? t.historyDeliverySent
+                                  : t.historyDeliveryFailed}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
 
       <div className="border border-ink-200 bg-white p-4 sm:p-6">
@@ -770,6 +998,14 @@ export function NewsletterAdminPanel() {
             </button>
             <button
               type="button"
+              onClick={selectNewRecipientsOnly}
+              disabled={alreadySentIds.size === 0 && !templateId}
+              className="text-xs font-medium text-brand-700 underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:text-ink-300"
+            >
+              {t.selectNewOnly}
+            </button>
+            <button
+              type="button"
               onClick={() => setSelectedIds(new Set())}
               className="text-xs font-medium text-ink-600 underline-offset-2 hover:underline"
             >
@@ -804,9 +1040,16 @@ export function NewsletterAdminPanel() {
                           {item.email}
                         </span>
                       </span>
-                      <span className="shrink-0 text-xs text-ink-500">
-                        {item.status === 'active' ? t.statusActive : t.statusUnsubscribed}
-                        {item.locale ? ` · ${item.locale}` : ''}
+                      <span className="flex shrink-0 flex-col items-end gap-0.5 text-xs text-ink-500">
+                        <span>
+                          {item.status === 'active' ? t.statusActive : t.statusUnsubscribed}
+                          {item.locale ? ` · ${item.locale}` : ''}
+                        </span>
+                        {alreadySentIds.has(item.id) ? (
+                          <span className="rounded bg-ink-100 px-1.5 py-0.5 font-semibold text-ink-600">
+                            {t.alreadySentBadge}
+                          </span>
+                        ) : null}
                       </span>
                     </label>
                   </li>
@@ -856,6 +1099,21 @@ export function NewsletterAdminPanel() {
             </Button>
           </div>
         </div>
+
+        <label className="flex cursor-pointer items-start gap-2 text-sm text-ink-800">
+          <input
+            type="checkbox"
+            checked={skipAlreadySent}
+            onChange={(e) => setSkipAlreadySent(e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-brand-700"
+          />
+          <span>
+            <span className="font-medium">{t.skipAlreadySent}</span>
+            <span className="mt-0.5 block text-xs text-ink-500">
+              {t.skipAlreadySentHelp}
+            </span>
+          </span>
+        </label>
 
         {error ? (
           <p className="bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>

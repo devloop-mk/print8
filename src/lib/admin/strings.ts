@@ -101,7 +101,7 @@ export const adminStrings = {
     testError: 'Неуспешно испраќање на тестот.',
     testEmailRequired: 'Внесете е-пошта за тестот.',
     loadError:
-      'Не може да се вчитаат претплатниците. Проверете дали е извршена миграцијата add-newsletter-subscribers.sql.',
+      'Не може да се вчитаат претплатниците. Проверете миграциите add-newsletter-subscribers.sql и add-newsletter-send-history.sql.',
     listTitle: 'Претплатници',
     loading: 'Се вчитува…',
     empty: 'Нема претплатници.',
@@ -120,6 +120,29 @@ export const adminStrings = {
     addSubscribersInvalid: 'Невалидни: {list}',
     addSubscribersError: 'Неуспешно додавање.',
     addSubscribersRequired: 'Внесете барем една е-адреса.',
+    skipAlreadySent: 'Само нови претплатници (уште не ја добиле оваа порака)',
+    skipAlreadySentHelp:
+      'Според избраниот шаблон или иста наслов+содржина (МК). Веќе испратените се прескокнати.',
+    selectNewOnly: 'Избери само нови',
+    alreadySentBadge: 'Добиено',
+    sendSuccessSkipped:
+      'Испратено: {sent}. Неуспешни: {failed}. Прескокнати (веќе добиле): {skipped}.',
+    allAlreadySent:
+      'Сите избрани веќе ја добиле оваа порака. Додајте нови претплатници или исчистете филтерот.',
+    historyTitle: 'Историја на испраќања',
+    historyHelp:
+      'Секој објектен билтен (не тест) со листа на приматели. Потребна е миграцијата add-newsletter-send-history.sql.',
+    historyEmpty: 'Нема зачувани испраќања.',
+    historyExpand: 'Приматели',
+    historyCollapse: 'Затвори',
+    historySent: 'испратени',
+    historyFailed: 'неуспешни',
+    historySkipped: 'прескокнати',
+    historyTemplate: 'Шаблон',
+    historyCustom: 'Сопствена порака',
+    historyLoadingDeliveries: 'Се вчитува листата…',
+    historyDeliverySent: 'испратено',
+    historyDeliveryFailed: 'неуспешно',
   },
   coupons: {
     nav: 'Купони',

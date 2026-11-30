@@ -333,7 +333,18 @@ export type NewsletterBroadcastInput = {
   ctaLabel?: string | null;
   ctaLabelEn?: string | null;
   ctaPath?: string | null;
-  recipients: { email: string; unsubscribeToken: string; locale?: string | null }[];
+  recipients: {
+    subscriberId?: string;
+    email: string;
+    unsubscribeToken: string;
+    locale?: string | null;
+  }[];
+};
+
+export type NewsletterSendOutcome = {
+  email: string;
+  subscriberId?: string;
+  ok: boolean;
 };
 
 function resolveCopyForRecipient(
@@ -423,7 +434,7 @@ async function mapPool<T, R>(
 
 export async function sendNewsletterBroadcast(
   input: NewsletterBroadcastInput,
-): Promise<{ sent: number; failed: number }> {
+): Promise<{ sent: number; failed: number; outcomes: NewsletterSendOutcome[] }> {
   const brevo = getBrevoClient();
   if (!brevo) {
     throw new Error('BREVO_API_KEY is not configured');
@@ -481,20 +492,28 @@ export async function sendNewsletterBroadcast(
               }
             : undefined,
         });
-        return result.ok;
+        return {
+          email: recipient.email,
+          subscriberId: recipient.subscriberId,
+          ok: result.ok,
+        };
       } catch (error) {
         console.error('[newsletter] send failed for', recipient.email, error);
-        return false;
+        return {
+          email: recipient.email,
+          subscriberId: recipient.subscriberId,
+          ok: false,
+        };
       }
     },
   );
 
   let sent = 0;
   let failed = 0;
-  for (const ok of outcomes) {
-    if (ok) sent += 1;
+  for (const outcome of outcomes) {
+    if (outcome.ok) sent += 1;
     else failed += 1;
   }
 
-  return { sent, failed };
+  return { sent, failed, outcomes };
 }
