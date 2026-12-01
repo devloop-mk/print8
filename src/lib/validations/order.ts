@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { looksLikeMultipleCouponCodes } from "@/lib/coupons/checkout-coupon-code";
 
 export const ORDER_METADATA_FIELD_MAX = 150;
 export const ORDER_PREVIEW_STRING_MAX = 800_000;
@@ -89,6 +90,13 @@ export const checkoutSchema = z
     turnstileToken: z.string().min(10).max(2048).optional(),
   })
   .superRefine((data, ctx) => {
+    if (data.couponCode && looksLikeMultipleCouponCodes(data.couponCode)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Only one coupon code is allowed per order',
+        path: ["couponCode"],
+      });
+    }
     if (data.fulfillmentMethod !== 'cargo') return;
 
     if (data.city.trim().length < 2) {

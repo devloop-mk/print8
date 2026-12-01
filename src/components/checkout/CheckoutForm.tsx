@@ -52,6 +52,7 @@ import {
 import { isHolidayProductKind } from "@/lib/holiday/workshop-config";
 import type { ScratchCouponApplication } from "@/lib/scratch/scratch-config";
 import { PRODUCT_GIVEAWAY_MIN_UNITS } from "@/lib/holiday/holiday-discount";
+import { looksLikeMultipleCouponCodes } from "@/lib/coupons/checkout-coupon-code";
 import {
   FREE_DELIVERY_THRESHOLD_MKD,
   getOrderDeliveryFeeMkd,
@@ -365,9 +366,26 @@ export function CheckoutForm() {
     }
   }, []);
 
+  function clearAppliedCoupon() {
+    setCouponCode("");
+    setCouponDiscount(0);
+    setCouponHoliday(null);
+    setCouponScratch(null);
+    setCouponCapped(false);
+    setCouponMessage(null);
+  }
+
   async function applyCoupon(codeOverride?: string, emailOverride?: string) {
     const code = (codeOverride ?? couponCode).trim();
     if (!code) return;
+    if (looksLikeMultipleCouponCodes(code)) {
+      setCouponDiscount(0);
+      setCouponHoliday(null);
+      setCouponScratch(null);
+      setCouponCapped(false);
+      setCouponMessage(t("couponOneOnly"));
+      return;
+    }
     setCouponChecking(true);
     setCouponMessage(null);
     setErrors((prev) => ({ ...prev, form: "" }));
@@ -395,7 +413,9 @@ export function CheckoutForm() {
             ? t("couponMinOrder", {
                 amount: formatPrice(Number(data.minOrderAmount ?? 0), locale),
               })
-            : t("couponInvalid"),
+            : data.code === "multiple_codes"
+              ? t("couponOneOnly")
+              : t("couponInvalid"),
         );
         return;
       }
@@ -1100,6 +1120,7 @@ export function CheckoutForm() {
             <label className="block text-sm font-medium text-ink-700">
               {t("couponCode")}
             </label>
+            <p className="text-xs text-ink-500">{t("couponOnePerOrder")}</p>
             <div className="flex gap-2">
               <input
                 value={couponCode}
@@ -1160,11 +1181,20 @@ export function CheckoutForm() {
                       </p>
                     ) : null}
                   </div>
-                  {couponDiscount > 0 ? (
-                    <p className="shrink-0 text-sm font-semibold text-emerald-800">
-                      −{formatPrice(couponDiscount, locale)}
-                    </p>
-                  ) : null}
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    {couponDiscount > 0 ? (
+                      <p className="text-sm font-semibold text-emerald-800">
+                        −{formatPrice(couponDiscount, locale)}
+                      </p>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={clearAppliedCoupon}
+                      className="text-xs font-semibold uppercase tracking-wide text-emerald-900/80 underline-offset-2 hover:underline"
+                    >
+                      {t("couponRemove")}
+                    </button>
+                  </div>
                 </div>
               </div>
             ) : couponMessage ? (

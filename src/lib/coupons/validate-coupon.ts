@@ -2,7 +2,6 @@ import {
   countCouponRedemptions,
   countCouponRedemptionsToday,
   getCouponByCode,
-  normalizeCouponCode,
   type CouponRecord,
 } from '@/lib/db/coupons';
 import {
@@ -21,9 +20,14 @@ import {
   parseNyScratchNote,
   type ScratchCouponApplication,
 } from '@/lib/scratch/scratch-config';
+import {
+  looksLikeMultipleCouponCodes,
+  parseSingleCheckoutCouponCode,
+} from '@/lib/coupons/checkout-coupon-code';
 
 export type CouponValidationErrorCode =
   | 'missing_code'
+  | 'multiple_codes'
   | 'not_found'
   | 'inactive'
   | 'not_started'
@@ -74,7 +78,24 @@ export async function validateCouponForCheckout(input: {
     };
   }
 
-  const coupon = await getCouponByCode(normalizeCouponCode(raw));
+  if (looksLikeMultipleCouponCodes(raw)) {
+    return {
+      ok: false,
+      code: 'multiple_codes',
+      message: 'Only one coupon code is allowed per order',
+    };
+  }
+
+  const normalizedCode = parseSingleCheckoutCouponCode(raw);
+  if (!normalizedCode) {
+    return {
+      ok: false,
+      code: 'not_found',
+      message: 'Coupon not found',
+    };
+  }
+
+  const coupon = await getCouponByCode(normalizedCode);
   if (!coupon) {
     return { ok: false, code: 'not_found', message: 'Coupon not found' };
   }

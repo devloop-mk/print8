@@ -354,7 +354,7 @@
       "penStoneBridge": {
         "name": "Biodegradable pen 1",
         "specs": [
-          "Biodegradable pen · paper and wheat straw",
+          "Biodegradable pen · wheat straw",
           "Violet, pink, orange, green, yellow, black, royal blue, red, natural and white",
           "Screen printing in one color",
           "Minimum order 100 pieces"
@@ -3693,6 +3693,9 @@
     "acceptTermsRequired": "You must accept the terms before placing an order.",
     "newsletterOptIn": "I want to receive news and offers by email (you can unsubscribe from any email).",
     "couponCode": "Coupon code",
+    "couponOnePerOrder": "One coupon per order — loyalty points are separate.",
+    "couponOneOnly": "Only one coupon can be applied. Remove the current one or enter a single code.",
+    "couponRemove": "Remove",
     "couponPlaceholder": "e.g. SUMMER500",
     "couponApply": "Apply",
     "couponApplied": "Coupon credit applied.",

@@ -21,6 +21,7 @@ import { subscribeToNewsletter } from '@/lib/db/newsletter';
 import { persistOrderPrintSvgs } from '@/lib/orders/persist-order-print-svgs';
 import { persistOrderPrintPngs } from '@/lib/orders/persist-order-print-pngs';
 import { validateCouponForCheckout } from '@/lib/coupons/validate-coupon';
+import { parseSingleCheckoutCouponCode } from '@/lib/coupons/checkout-coupon-code';
 import {
   issueRewardCoupon,
   listRewardTiers,
@@ -167,9 +168,19 @@ export async function POST(request: NextRequest) {
       boostKind: string | null;
       matchingSubtotal: number;
     } | null = null;
-    if (data.couponCode) {
+    const checkoutCouponCode = parseSingleCheckoutCouponCode(data.couponCode);
+    if (data.couponCode && !checkoutCouponCode) {
+      return NextResponse.json(
+        {
+          error: 'Only one coupon code is allowed per order',
+          code: 'coupon_multiple_codes',
+        },
+        { status: 400 },
+      );
+    }
+    if (checkoutCouponCode) {
       const couponResult = await validateCouponForCheckout({
-        code: data.couponCode,
+        code: checkoutCouponCode,
         subtotalAmount,
         customerEmail: data.email,
         items: data.items,
