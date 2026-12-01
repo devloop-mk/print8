@@ -51,6 +51,7 @@ import {
 } from "@/lib/holiday/holiday-discount";
 import { isHolidayProductKind } from "@/lib/holiday/workshop-config";
 import type { ScratchCouponApplication } from "@/lib/scratch/scratch-config";
+import { PRODUCT_GIVEAWAY_MIN_UNITS } from "@/lib/holiday/holiday-discount";
 import {
   FREE_DELIVERY_THRESHOLD_MKD,
   getOrderDeliveryFeeMkd,
@@ -122,6 +123,11 @@ function parseScratchCouponPayload(value: unknown): ScratchCouponApplication | n
       typeof row.matchingSubtotal === "number" &&
       Number.isFinite(row.matchingSubtotal)
         ? row.matchingSubtotal
+        : 0,
+    matchingUnitCount:
+      typeof row.matchingUnitCount === "number" &&
+      Number.isFinite(row.matchingUnitCount)
+        ? row.matchingUnitCount
         : 0,
   };
 }
@@ -469,11 +475,15 @@ export function CheckoutForm() {
       : false;
   const scratchGiveawayKind =
     couponScratch?.prizeKind === "product" ? couponScratch.productKind : null;
+  const scratchGiveawayUnits = couponScratch?.matchingUnitCount ?? 0;
   const scratchGiveawayActive = Boolean(
-    scratchGiveawayKind && couponScratch && couponScratch.matchingSubtotal > 0,
+    scratchGiveawayKind && couponScratch && couponDiscount > 0,
   );
   const scratchGiveawayWaiting = Boolean(
-    scratchGiveawayKind && couponScratch && couponScratch.matchingSubtotal <= 0,
+    scratchGiveawayKind &&
+      couponScratch &&
+      (couponScratch.matchingSubtotal <= 0 ||
+        scratchGiveawayUnits < PRODUCT_GIVEAWAY_MIN_UNITS),
   );
   const couponAppliedOk = couponDiscount > 0 || scratchGiveawayWaiting;
   const couponRateLabel = scratchGiveawayKind
@@ -505,8 +515,14 @@ export function CheckoutForm() {
     : scratchGiveawayWaiting
       ? t(
           scratchGiveawayKind === "tshirt"
-            ? "couponGiveawayHintTshirt"
-            : "couponGiveawayHintMug",
+            ? scratchGiveawayUnits > 0 &&
+                scratchGiveawayUnits < PRODUCT_GIVEAWAY_MIN_UNITS
+              ? "couponGiveawayHintTshirtSecond"
+              : "couponGiveawayHintTshirt"
+            : scratchGiveawayUnits > 0 &&
+                scratchGiveawayUnits < PRODUCT_GIVEAWAY_MIN_UNITS
+              ? "couponGiveawayHintMugSecond"
+              : "couponGiveawayHintMug",
         )
       : couponDiscount > 0 && couponHoliday?.percent
         ? couponBoostAllItems && couponHoliday.boostPercent

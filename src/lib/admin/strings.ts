@@ -149,6 +149,15 @@ export const adminStrings = {
     title: 'Купони',
     subtitle:
       'Јавни кодови за сајтот и награди по нарачка (пр. 3000+ МКД → 500 МКД купон). Потребна е миграцијата add-coupons.sql.',
+    blackFridayTitle: 'Black Friday — BF8',
+    blackFridayHelp:
+      'Јавен код BF8: 8% попуст на сите производи (не важи за доставата). Кога е активен, лентата на врвот води на /black-friday со објаснување и линкови кон категории.',
+    blackFridayActive: 'Активен на сајтот',
+    blackFridayInactive: 'Исклучен',
+    blackFridayActivate: 'Активирај Black Friday',
+    blackFridayDeactivate: 'Исклучи Black Friday',
+    blackFridayRibbon: 'Лентата на врвот е видлива за посетителите.',
+    blackFridayNoRibbon: 'Лентата е скриена.',
     createTitle: 'Нов јавен купон',
     code: 'Код',
     discount: 'Попуст (МКД)',

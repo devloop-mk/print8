@@ -5,6 +5,8 @@ import type { Metadata } from "next";
 import { inter, spaceGrotesk } from "@/lib/site-fonts";
 import { routing, type Locale } from "@/i18n/routing";
 import { HeaderGate } from "@/components/layout/HeaderGate";
+import { PromoRibbonGate } from "@/components/layout/PromoRibbonGate";
+import { getBlackFridayPromoActive } from "@/lib/promo/black-friday";
 import { FooterGate } from "@/components/layout/FooterGate";
 import { ProductVisibilityProvider } from "@/components/layout/ProductVisibilityProvider";
 import { getVisibleProductTypes } from "@/lib/cms/product-visibility";
@@ -60,6 +62,7 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
   const messages = await getMessages();
   const visibleProductTypes = await getVisibleProductTypes();
+  const blackFridayPromoActive = await getBlackFridayPromoActive();
 
   return (
     <html lang={locale} suppressHydrationWarning>
@@ -79,6 +82,7 @@ export default async function LocaleLayout({
             <SpinWheelPromoPopupLazy />
             <HolidayWorkshopLazy />
             <NewYearScratchLazy />
+            <PromoRibbonGate active={blackFridayPromoActive} />
             <HeaderGate />
             <main className="flex min-h-0 min-w-0 flex-1 flex-col">
               <PageTransition>{children}</PageTransition>

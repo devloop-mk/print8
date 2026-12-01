@@ -10,11 +10,13 @@ import {
   compactHolidayDiscountLine,
   computeHolidayPercentDiscount,
   computeProductGiveawayDiscount,
+  holidayMatchingUnitCount,
   holidayMatchingSubtotal,
   type HolidayCouponApplication,
   type HolidayDiscountLine,
 } from '@/lib/holiday/holiday-discount';
 import { parseHolidayWorkshopNote } from '@/lib/holiday/workshop-config';
+import { parseStorePercentNote } from '@/lib/coupons/store-percent-coupon';
 import {
   parseNyScratchNote,
   type ScratchCouponApplication,
@@ -132,25 +134,34 @@ export async function validateCouponForCheckout(input: {
   }
 
   const items = (input.items ?? []).map(compactHolidayDiscountLine);
+  const storePercent = parseStorePercentNote(coupon.note);
   const holidayNote = parseHolidayWorkshopNote(coupon.note);
   const scratchNote = parseNyScratchNote(coupon.note);
-  const holiday = holidayNote
+  const holiday = storePercent != null
     ? buildHolidayCouponApplication({
-        prizeKind: holidayNote.kind,
-        percent: holidayNote.percent,
-        boostKind: holidayNote.boostKind,
+        prizeKind: 'percent',
+        percent: storePercent,
+        boostKind: null,
         items,
         subtotalAmount: input.subtotalAmount,
       })
-    : scratchNote?.kind === 'percent'
+    : holidayNote
       ? buildHolidayCouponApplication({
-          prizeKind: 'percent',
-          percent: scratchNote.percent,
-          boostKind: null,
+          prizeKind: holidayNote.kind,
+          percent: holidayNote.percent,
+          boostKind: holidayNote.boostKind,
           items,
           subtotalAmount: input.subtotalAmount,
         })
-      : null;
+      : scratchNote?.kind === 'percent'
+        ? buildHolidayCouponApplication({
+            prizeKind: 'percent',
+            percent: scratchNote.percent,
+            boostKind: null,
+            items,
+            subtotalAmount: input.subtotalAmount,
+          })
+        : null;
   const scratch: ScratchCouponApplication | null = scratchNote
     ? {
         prizeKey: scratchNote.prizeKey,
@@ -159,6 +170,9 @@ export async function validateCouponForCheckout(input: {
         productKind: scratchNote.productKind,
         matchingSubtotal: scratchNote.productKind
           ? holidayMatchingSubtotal(items, scratchNote.productKind)
+          : 0,
+        matchingUnitCount: scratchNote.productKind
+          ? holidayMatchingUnitCount(items, scratchNote.productKind)
           : 0,
       }
     : null;

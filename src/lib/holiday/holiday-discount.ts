@@ -140,13 +140,36 @@ export function holidayMatchingSubtotal(
   }, 0);
 }
 
+/** Total quantity of lines that match a product giveaway (mug / t-shirt). */
+export function holidayMatchingUnitCount(
+  items: readonly HolidayDiscountLine[],
+  kind: HolidayProductKind | null | undefined,
+): number {
+  if (!kind || !isHolidayProductKind(kind)) return 0;
+  return items.reduce((sum, item) => {
+    if (!holidayLineMatchesBoost(item, kind)) return sum;
+    const quantity = Number(item.quantity);
+    if (!Number.isFinite(quantity) || quantity <= 0) return sum;
+    return sum + quantity;
+  }, 0);
+}
+
+/** Buy at least two matching units; the cheaper unit price is free. */
+export const PRODUCT_GIVEAWAY_MIN_UNITS = 2;
+
 /** One free matching unit (cheapest line), used for mug / t-shirt giveaways. */
 export function computeProductGiveawayDiscount(input: {
   kind: HolidayProductKind;
   items: readonly HolidayDiscountLine[];
   subtotalAmount: number;
   cap: number;
+  minUnits?: number;
 }): number {
+  const minUnits = input.minUnits ?? PRODUCT_GIVEAWAY_MIN_UNITS;
+  if (holidayMatchingUnitCount(input.items, input.kind) < minUnits) {
+    return 0;
+  }
+
   const subtotal = Math.max(0, input.subtotalAmount);
   let unit = Number.POSITIVE_INFINITY;
   for (const item of input.items) {

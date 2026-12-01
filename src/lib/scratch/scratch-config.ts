@@ -191,6 +191,7 @@ export type ScratchCouponApplication = {
   percent: number | null;
   productKind: NyScratchPrize['productKind'];
   matchingSubtotal: number;
+  matchingUnitCount: number;
 };
 
 export function parseNyScratchNote(note: string | null | undefined): {

@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAdminApi } from '@/lib/admin/api-auth';
-import { deleteCoupon, updateCoupon } from '@/lib/db/coupons';
+import { deleteCoupon, getCouponById, updateCoupon } from '@/lib/db/coupons';
+import { BLACK_FRIDAY_COUPON_CODE } from '@/lib/coupons/store-percent-coupon';
+import { BLACK_FRIDAY_PROMO_CACHE_TAG } from '@/lib/promo/black-friday';
+import { revalidateTag } from 'next/cache';
 
 const patchSchema = z.object({
   discountAmount: z.number().positive().max(100_000).optional(),
@@ -32,7 +35,14 @@ export async function PATCH(
       );
     }
 
+    const before = await getCouponById(id);
     const coupon = await updateCoupon(id, parsed.data);
+    if (
+      before?.code?.toUpperCase() === BLACK_FRIDAY_COUPON_CODE ||
+      coupon.code.toUpperCase() === BLACK_FRIDAY_COUPON_CODE
+    ) {
+      revalidateTag(BLACK_FRIDAY_PROMO_CACHE_TAG, 'max');
+    }
     return NextResponse.json({ ok: true, coupon });
   } catch (err) {
     console.error('[admin/coupons] update failed', err);

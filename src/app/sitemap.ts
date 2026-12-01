@@ -29,6 +29,7 @@ const STATIC_PATHS = [
   '/loyalty-points',
   '/order-status',
   '/rewards',
+  '/black-friday',
 ] as const;
 
 function entry(

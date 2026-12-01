@@ -24,6 +24,44 @@
       "catalog": "Catalog"
     }
   },
+  "promoRibbon": {
+    "ariaLabel": "Black Friday promotion",
+    "kicker": "BLACK FRIDAY",
+    "message": "USE CODE BF8 FOR 8% OFF ALL PRODUCTS.",
+    "messageShort": "Code BF8 · 8% off all products",
+    "learnMore": "Details"
+  },
+  "blackFridayPage": {
+    "metaTitle": "Black Friday — 8% off",
+    "metaDescription": "Code BF8 gives 8% off all products at checkout. Discount does not apply to delivery.",
+    "eyebrow": "Print 8 · Black Friday",
+    "heroBody": "Code {code} takes {percent}% off your entire merchandise total — tees, hoodies, mugs, bags, magnets, and everything else we print. Enter it at checkout.",
+    "inactiveNotice": "This promo is currently turned off — we will update the page when the offer is live again.",
+    "copyCode": "Copy",
+    "copied": "Copied",
+    "shopNow": "Shop now",
+    "seeDesigns": "Ready designs",
+    "heroBadge": "Limited offer",
+    "heroOfferLine": "{percent}% off all products",
+    "howTitle": "How it works",
+    "step1": "Pick a product and design — customize or choose a ready-made template.",
+    "step2": "At checkout, enter code BF8 in the coupon field.",
+    "step3": "The 8% discount applies to products before delivery is calculated.",
+    "categoriesTitle": "Start with what you need",
+    "categoriesSubtitle": "Clean category cards — pick an area and head straight to the shop.",
+    "allProducts": "All products",
+    "categories": {
+      "apparel": "Apparel",
+      "drinkware": "Mugs & drinkware",
+      "bags": "Bags",
+      "gifts": "Gifts",
+      "designs": "Print designs",
+      "catalog": "Price catalog"
+    },
+    "ctaTitle": "Ready to order?",
+    "ctaBody": "Add your items, then enter {code} at checkout. You will see the discount before you confirm.",
+    "goCheckout": "Go to checkout"
+  },
   "promoCatalog": {
     "title": "Holiday offer for promotional material",
     "subtitle": "A clean catalog with quantity prices — mugs, promo products and 2027 calendars.",
@@ -3506,7 +3544,7 @@
       },
       "delivery": {
         "q": "How long does delivery take?",
-        "a": "Standard cargo delivery is 2–3 business days. Delivery is 150 MKD for orders under 3000 MKD, and free from 3000 MKD. Store pickup in Shtip is free. For urgent orders, contact us."
+        "a": "Standard cargo delivery is 2–3 business days. Delivery is 160 MKD for orders under 3000 MKD, and free from 3000 MKD. Store pickup in Shtip is free. For urgent orders, contact us."
       },
       "production": {
         "q": "Is there extra production time?",
@@ -3665,10 +3703,12 @@
     "couponBoostHint": "{product} get a double discount — {boost}%. Add them to this order.",
     "couponGiveawayMug": "Free mug",
     "couponGiveawayTshirt": "Free T-shirt",
-    "couponGiveawayAppliedMug": "One mug is free on this order.",
-    "couponGiveawayAppliedTshirt": "One T-shirt is free on this order.",
-    "couponGiveawayHintMug": "Add a mug to this order to use the reward.",
-    "couponGiveawayHintTshirt": "Add a T-shirt to this order to use the reward.",
+    "couponGiveawayAppliedMug": "The lower-priced mug is free — you have at least two.",
+    "couponGiveawayAppliedTshirt": "The lower-priced shirt is free — you have at least two.",
+    "couponGiveawayHintMug": "Add at least 2 mugs or cups to use this reward.",
+    "couponGiveawayHintMugSecond": "Add one more mug or cup — the cheaper of the two is free.",
+    "couponGiveawayHintTshirt": "Add at least 2 T-shirts to use this reward.",
+    "couponGiveawayHintTshirtSecond": "Add one more T-shirt — the cheaper of the two is free.",
     "couponGiftBadge": "Gift",
     "couponCapped": "This code’s maximum discount has been applied.",
     "couponInvalid": "This coupon is invalid or cannot be applied.",
@@ -4035,7 +4075,7 @@
       },
       "receive": {
         "title": "Get your product",
-        "body": "We'll contact you to confirm. Cargo usually takes 2–3 business days (150 MKD under 3000 MKD, free from 3000 MKD). In Shtip you can pick up in store for free. Pay on delivery or pickup."
+        "body": "We'll contact you to confirm. Cargo usually takes 2–3 business days (160 MKD under 3000 MKD, free from 3000 MKD). In Shtip you can pick up in store for free. Pay on delivery or pickup."
       }
     },
     "tipsTitle": "Good to know",
@@ -4180,7 +4220,7 @@
       },
       "delivery": {
         "title": "Free delivery",
-        "body": "Cargo delivery credited when placing your order (equivalent to the 150 MKD delivery fee)."
+        "body": "Cargo delivery credited when placing your order (equivalent to the 160 MKD delivery fee)."
       },
       "design": {
         "title": "Free design service",
@@ -4214,6 +4254,9 @@
     "copy": "Copy",
     "copied": "Copied",
     "useDiscount": "Use discount",
+    "prizeInfoLabel": "Prize rules",
+    "prizeInfoTitle": "How to use this reward",
+    "prizeInfoClose": "Got it",
     "close": "Close",
     "reopen": "Your New Year scratch card",
     "introTitle": "New Year scratch card",
@@ -4223,27 +4266,33 @@
     "prizes": {
       "percent5": {
         "title": "5% off",
-        "body": "A discount on your whole order. Enter the code when placing your order."
+        "body": "A discount on your whole order. Enter the code when placing your order.",
+        "info": "5% is taken off your order total at checkout. One-time code, valid 7 days."
       },
       "percent10": {
         "title": "10% off",
-        "body": "A bigger discount on your whole order. Enter the code when placing your order."
+        "body": "A bigger discount on your whole order. Enter the code when placing your order.",
+        "info": "10% off the order total at checkout. Valid 7 days."
       },
       "percent15": {
         "title": "15% off",
-        "body": "One of the best New Year discounts. Enter the code when placing your order."
+        "body": "One of the best New Year discounts. Enter the code when placing your order.",
+        "info": "15% off — minimum order 1500 MKD. Valid 7 days."
       },
       "shipping": {
         "title": "Free shipping",
-        "body": "Cargo delivery is covered on your order."
+        "body": "Cargo delivery is covered on your order.",
+        "info": "Cargo delivery covered up to the reward amount. Enter the code at checkout. Valid 7 days."
       },
       "mug": {
         "title": "Free personalized mug",
-        "body": "Add a mug to your order — one mug is on Print8."
+        "body": "Buy 2 mugs or cups — the lower-priced one is free.",
+        "info": "Valid only when the same order includes at least 2 mugs or cups (with your design). You pay full price for one; Print8 covers the cheaper mug or cup. A single mug alone does not qualify. Code valid 7 days from win."
       },
       "tshirt": {
         "title": "Free t-shirt",
-        "body": "A rare prize. Add a t-shirt to your order — one shirt is free."
+        "body": "Buy 2 T-shirts — the lower-priced one is free.",
+        "info": "Valid only when the same order includes at least 2 T-shirts. The cheaper shirt is free; one shirt alone does not qualify. Code valid 7 days."
       }
     }
   }

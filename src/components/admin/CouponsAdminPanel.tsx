@@ -63,6 +63,45 @@ export function CouponsAdminPanel() {
   const [tierMinOrder, setTierMinOrder] = useState('0');
   const [tierDays, setTierDays] = useState('60');
 
+  const [bf8Active, setBf8Active] = useState(false);
+  const [bf8Loading, setBf8Loading] = useState(true);
+  const [bf8Saving, setBf8Saving] = useState(false);
+
+  async function loadBlackFriday() {
+    setBf8Loading(true);
+    try {
+      const res = await fetch('/api/admin/promo/black-friday');
+      if (!res.ok) return;
+      const data = await res.json();
+      setBf8Active(Boolean(data.active));
+    } finally {
+      setBf8Loading(false);
+    }
+  }
+
+  async function toggleBlackFriday() {
+    setBf8Saving(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/admin/promo/black-friday', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: !bf8Active }),
+      });
+      if (!res.ok) throw new Error('toggle bf8 failed');
+      const data = await res.json();
+      setBf8Active(Boolean(data.active));
+      setMessage(
+        data.active ? t.blackFridayRibbon : t.blackFridayNoRibbon,
+      );
+      await load();
+    } catch {
+      setError(t.saveError);
+    } finally {
+      setBf8Saving(false);
+    }
+  }
+
   async function load() {
     setLoading(true);
     setError(null);
@@ -91,6 +130,7 @@ export function CouponsAdminPanel() {
 
   useEffect(() => {
     void load();
+    void loadBlackFriday();
   }, []);
 
   async function createCoupon(event: React.FormEvent) {
@@ -204,6 +244,33 @@ export function CouponsAdminPanel() {
           {message}
         </p>
       ) : null}
+
+      <section className="rounded-xl border border-ink-200 bg-gradient-to-br from-[#111] to-[#2a2a2a] p-4 text-white sm:p-6">
+        <h2 className="text-lg font-semibold text-[#f5c518]">{t.blackFridayTitle}</h2>
+        <p className="mt-2 text-sm text-white/80">{t.blackFridayHelp}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <span className="rounded-lg bg-black/40 px-3 py-1.5 font-mono text-sm font-bold tracking-wider">
+            BF8 · 8%
+          </span>
+          {bf8Loading ? (
+            <span className="text-sm text-white/70">{t.loading}</span>
+          ) : (
+            <span
+              className={`text-sm font-medium ${bf8Active ? 'text-emerald-300' : 'text-white/60'}`}
+            >
+              {bf8Active ? t.blackFridayActive : t.blackFridayInactive}
+            </span>
+          )}
+          <Button
+            type="button"
+            variant={bf8Active ? 'secondary' : 'primary'}
+            disabled={bf8Loading || bf8Saving}
+            onClick={() => void toggleBlackFriday()}
+          >
+            {bf8Active ? t.blackFridayDeactivate : t.blackFridayActivate}
+          </Button>
+        </div>
+      </section>
 
       <form
         onSubmit={createCoupon}

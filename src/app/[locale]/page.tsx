@@ -92,11 +92,11 @@ export default async function HomePage({
         <HeroFeatureBar />
       </section>
 
+      <HomeChristmasBand />
+
       <Reveal delay={15}>
         <HomeCategoryGrid productCount={productCount} />
       </Reveal>
-
-      <HomeChristmasBand />
 
       <Reveal delay={30}>
         <TrendingDesignsSection designs={trendingDesigns} />
