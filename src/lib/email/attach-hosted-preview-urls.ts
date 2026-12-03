@@ -1,10 +1,19 @@
-import { getSiteUrl } from '@/lib/seo/site';
+import { getCanonicalSiteUrl } from '@/lib/seo/site';
 import { resolveAssetUrl } from '@/lib/storage/asset-url';
 import {
   putEmailPreviewObject,
 } from '@/lib/storage/object-storage';
 import { signEmailPreviewUrl } from '@/lib/email/email-preview-sign';
 import type { OrderPreviewEmbed } from '@/lib/email/order-email-types';
+
+function mimeTypeFromFilename(filename: string, fallback: string): string {
+  const lower = filename.toLowerCase();
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.gif')) return 'image/gif';
+  return fallback;
+}
 
 function isPrivateUploadPreviewSrc(src: string): boolean {
   return (
@@ -27,10 +36,22 @@ function resolveRemotePreviewSrc(src: string): string | null {
   }
 
   if (resolved.startsWith('/')) {
-    return `${getSiteUrl()}${resolved}`;
+    return `${getCanonicalSiteUrl()}${resolved}`;
   }
 
   return null;
+}
+
+async function fetchPreviewBuffer(url: string): Promise<Buffer | null> {
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+    if (!response.ok) return null;
+    const mime = response.headers.get('content-type') ?? '';
+    if (!mime.startsWith('image/')) return null;
+    return Buffer.from(await response.arrayBuffer());
+  } catch {
+    return null;
+  }
 }
 
 export async function attachHostedPreviewUrls(
@@ -41,35 +62,58 @@ export async function attachHostedPreviewUrls(
 
   for (const embed of embeds) {
     try {
-      if (embed.imageUrl) {
+      if (embed.imageUrl && embed.content.length > 0) {
         results.push(embed);
         continue;
       }
 
-      const remote =
-        embed.content.length === 0
-          ? resolveRemotePreviewSrc(embed.sourceSrc ?? '')
-          : null;
-      if (remote) {
-        results.push({ ...embed, imageUrl: remote });
-        continue;
+      let content = embed.content;
+      let contentType = embed.contentType;
+
+      if (content.length === 0 && embed.imageUrl) {
+        const fetched = await fetchPreviewBuffer(embed.imageUrl);
+        if (fetched) {
+          content = fetched;
+          if (!contentType.startsWith('image/')) {
+            contentType = mimeTypeFromFilename(embed.filename, 'image/png');
+          }
+        }
       }
 
-      if (embed.content.length === 0) {
-        results.push(embed);
-        continue;
+      if (content.length === 0) {
+        const remote = resolveRemotePreviewSrc(embed.sourceSrc ?? '');
+        if (remote) {
+          const fetched = await fetchPreviewBuffer(remote);
+          if (fetched) {
+            content = fetched;
+            if (!contentType.startsWith('image/')) {
+              contentType = mimeTypeFromFilename(embed.filename, 'image/png');
+            }
+          } else {
+            results.push({ ...embed, imageUrl: remote });
+            continue;
+          }
+        } else {
+          results.push(embed);
+          continue;
+        }
       }
 
       await putEmailPreviewObject(
         orderNumber,
         embed.filename,
-        embed.content,
-        embed.contentType,
+        content,
+        contentType,
       );
 
       const sig = signEmailPreviewUrl(orderNumber, embed.filename);
-      const imageUrl = `${getSiteUrl()}/api/email/previews/${encodeURIComponent(orderNumber)}/${encodeURIComponent(embed.filename)}?sig=${sig}`;
-      results.push({ ...embed, imageUrl });
+      const imageUrl = `${getCanonicalSiteUrl()}/api/email/previews/${encodeURIComponent(orderNumber)}/${encodeURIComponent(embed.filename)}?sig=${sig}`;
+      results.push({
+        ...embed,
+        content,
+        contentType,
+        imageUrl,
+      });
     } catch (error) {
       console.error('[email] preview upload failed:', embed.filename, error);
       results.push(embed);

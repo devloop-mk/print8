@@ -131,7 +131,21 @@ function detailTable(rows: string[]): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0;">${rows.join("")}</table>`;
 }
 
-function buildProductDesignDetailsInnerHtml(item: OrderItem): string {
+function sideLabelForEmail(side: (typeof PRODUCT_SIDES)[number], isMk: boolean): string {
+  if (!isMk) return side.charAt(0).toUpperCase() + side.slice(1);
+  const map: Partial<Record<(typeof PRODUCT_SIDES)[number], string>> = {
+    front: "Предна",
+    back: "Задна",
+    left: "Лева",
+    right: "Десна",
+  };
+  return map[side] ?? side.charAt(0).toUpperCase() + side.slice(1);
+}
+
+function buildProductDesignDetailsInnerHtml(
+  item: OrderItem,
+  isMk = false,
+): string {
   const meta = item.metadata;
   if (!meta) return "";
 
@@ -148,46 +162,74 @@ function buildProductDesignDetailsInnerHtml(item: OrderItem): string {
         .filter(Boolean)
         .map((text) => `“${escapeHtml(text)}”`)
         .join(", ");
-      if (texts) parts.push(`Text: ${texts}`);
+      if (texts) {
+        parts.push(
+          isMk ? `Текст: ${texts}` : `Text: ${texts}`,
+        );
+      }
     } else {
       const customText = meta[`${prefix}CustomText`];
       if (typeof customText === "string" && customText.trim()) {
-        parts.push(`Text: “${escapeHtml(customText.trim())}”`);
+        parts.push(
+          isMk
+            ? `Текст: “${escapeHtml(customText.trim())}”`
+            : `Text: “${escapeHtml(customText.trim())}”`,
+        );
       }
     }
 
     const stickers = parsePlacedStickers(meta[`${prefix}Stickers`]);
     if (stickers.length > 0) {
-      parts.push(`Stickers: ${escapeHtml(stickers.map((s) => s.stickerId).join(", "))}`);
+      parts.push(
+        isMk
+          ? `Стикери: ${escapeHtml(stickers.map((s) => s.stickerId).join(", "))}`
+          : `Stickers: ${escapeHtml(stickers.map((s) => s.stickerId).join(", "))}`,
+      );
     }
 
     const uploadedFileId = meta[`${prefix}UploadedFileId`];
     if (typeof uploadedFileId === "string" && uploadedFileId) {
-      parts.push("Photo: original upload attached");
+      parts.push(
+        isMk
+          ? "Фотографија: приложена е оригиналната"
+          : "Photo: original upload attached",
+      );
     }
 
     const premade = meta[`${prefix}PremadeDesignImage`];
     if (typeof premade === "string" && premade) {
-      parts.push("Premade design applied");
+      parts.push(
+        isMk ? "Применет готов дизајн" : "Premade design applied",
+      );
     }
 
     if (parts.length === 0) continue;
 
-    const sideLabel = side.charAt(0).toUpperCase() + side.slice(1);
+    const sideLabel = sideLabelForEmail(side, isMk);
     rows.push(detailRow(sideLabel, parts.join("<br/>")));
   }
 
   if (typeof meta.size === "string" && meta.size) {
-    rows.unshift(detailRow("Size", escapeHtml(meta.size)));
+    rows.unshift(detailRow(isMk ? "Големина" : "Size", escapeHtml(meta.size)));
   }
   if (typeof meta.color === "string" && meta.color) {
-    rows.unshift(detailRow("Color", escapeHtml(meta.color)));
+    rows.unshift(detailRow(isMk ? "Боја" : "Color", escapeHtml(meta.color)));
   }
   if (typeof meta.vendorSku === "string" && meta.vendorSku) {
-    rows.unshift(detailRow("Supplier SKU", escapeHtml(meta.vendorSku)));
+    rows.unshift(
+      detailRow(
+        isMk ? "SKU на добавувач" : "Supplier SKU",
+        escapeHtml(meta.vendorSku),
+      ),
+    );
   }
   if (typeof meta.printPackage === "string" && meta.printPackage) {
-    rows.unshift(detailRow("Print package", escapeHtml(meta.printPackage)));
+    rows.unshift(
+      detailRow(
+        isMk ? "Пакет за печатење" : "Print package",
+        escapeHtml(meta.printPackage),
+      ),
+    );
   }
 
   return detailTable(rows);
@@ -359,6 +401,13 @@ async function buildOrderPreviewEmbeds(data: CheckoutInput): Promise<OrderPrevie
   return embeds;
 }
 
+function previewEmbedImageSrc(embed: OrderPreviewEmbed): string | null {
+  if (embed.content.length > 0) {
+    return `cid:${embed.filename}`;
+  }
+  return embed.imageUrl ?? null;
+}
+
 function buildOrderItemPreviewImagesHtml(
   item: OrderItem,
   itemIndex: number,
@@ -369,7 +418,7 @@ function buildOrderItemPreviewImagesHtml(
 
   const cells = itemEmbeds
     .map((embed) => {
-      const src = embed.imageUrl;
+      const src = previewEmbedImageSrc(embed);
       if (!src) return "";
       return `<td style="padding:0 12px 12px 0;vertical-align:top;">
           <p style="margin:0 0 8px;font-size:11px;font-weight:700;color:${BRAND.muted};text-transform:uppercase;letter-spacing:0.06em;">${escapeHtml(embed.label)}</p>
@@ -391,9 +440,10 @@ function buildOrderItemEmailBlock(
   locale: CheckoutInput["locale"],
   labels: { itemOf: string; designDetails: string },
   previewEmbeds: OrderPreviewEmbed[],
+  isMk: boolean,
 ): string {
   const previewHtml = buildOrderItemPreviewImagesHtml(item, index, previewEmbeds);
-  const productDetails = buildProductDesignDetailsInnerHtml(item);
+  const productDetails = buildProductDesignDetailsInnerHtml(item, isMk);
   const customDetails = buildCustomDesignDetailsInnerHtml(item);
   const detailsHtml = [productDetails, customDetails].filter(Boolean).join("");
   const lineTotal = formatPrice(item.price * item.quantity, locale);
@@ -415,7 +465,7 @@ function buildOrderItemEmailBlock(
               <tr>
                 <td style="vertical-align:top;padding-right:12px;">
                   <p style="margin:0 0 4px;font-size:16px;font-weight:700;color:${BRAND.ink};line-height:1.35;">${escapeHtml(item.name)}</p>
-                  <p style="margin:0;font-size:13px;color:${BRAND.muted};">Qty ${item.quantity} · ${formatPrice(item.price, locale)} each</p>
+                  <p style="margin:0;font-size:13px;color:${BRAND.muted};">${isMk ? "Кол." : "Qty"} ${item.quantity} · ${formatPrice(item.price, locale)} ${isMk ? "по парче" : "each"}</p>
                 </td>
                 <td style="vertical-align:top;text-align:right;white-space:nowrap;">
                   <p style="margin:0;font-size:16px;font-weight:700;color:${BRAND.ink};">${lineTotal}</p>
@@ -453,6 +503,7 @@ function buildOrderItemsEmailHtml(
   labels: { itemOf: string; designDetails: string; itemsHeading: string },
   previewEmbeds: OrderPreviewEmbed[],
 ): string {
+  const isMk = data.locale === "mk";
   const blocks = data.items.map((item, index) =>
     buildOrderItemEmailBlock(
       item,
@@ -461,6 +512,7 @@ function buildOrderItemsEmailHtml(
       data.locale,
       labels,
       previewEmbeds,
+      isMk,
     ),
   );
 
@@ -607,26 +659,37 @@ function buildDeliverySection(data: CheckoutInput, isMk: boolean): string {
 function buildAdminMetaSection(
   data: CheckoutInput,
   attachmentSummary: string,
+  isMk: boolean,
 ): string {
   const rows = [
-    detailRow("Customer", escapeHtml(data.fullName)),
-    detailRow("Phone", escapeHtml(data.phone)),
-    detailRow("Email", data.email ? escapeHtml(data.email) : "—"),
     detailRow(
-      "Address",
+      isMk ? "Купувач" : "Customer",
+      escapeHtml(data.fullName),
+    ),
+    detailRow(isMk ? "Телефон" : "Phone", escapeHtml(data.phone)),
+    detailRow(
+      isMk ? "Е-пошта" : "Email",
+      data.email ? escapeHtml(data.email) : "—",
+    ),
+    detailRow(
+      isMk ? "Адреса" : "Address",
       `${escapeHtml(data.city)}<br/>${escapeHtml(data.address)}`,
     ),
   ];
 
   if (data.notes?.trim()) {
-    rows.push(detailRow("Notes", escapeHtml(data.notes.trim())));
+    rows.push(
+      detailRow(isMk ? "Забелешки" : "Notes", escapeHtml(data.notes.trim())),
+    );
   }
 
-  rows.push(detailRow("Attachments", escapeHtml(attachmentSummary)));
+  rows.push(
+    detailRow(isMk ? "Прилози" : "Attachments", escapeHtml(attachmentSummary)),
+  );
 
   return `<tr>
     <td style="padding:20px 32px 8px;">
-      <p style="margin:0 0 12px;font-size:13px;font-weight:700;color:${BRAND.ink};text-transform:uppercase;letter-spacing:0.06em;">Order details</p>
+      <p style="margin:0 0 12px;font-size:13px;font-weight:700;color:${BRAND.ink};text-transform:uppercase;letter-spacing:0.06em;">${isMk ? "Детали за нарачката" : "Order details"}</p>
       ${detailTable(rows)}
     </td>
   </tr>`;
@@ -975,6 +1038,7 @@ export async function sendOrderEmails(
   const results: { customer?: boolean; admin?: boolean } = {};
 
   if (data.email) {
+    const customerPreviewAttachments = previewFileAttachments.map(toEmailAttachment);
     const result = await sendTransactionalEmail({
       from,
       to: data.email,
@@ -982,6 +1046,10 @@ export async function sendOrderEmails(
         ? `Потврда на нарачка ${orderNumber} — Print 8`
         : `Order confirmation ${orderNumber} — Print 8`,
       html: customerHtml,
+      attachments:
+        customerPreviewAttachments.length > 0
+          ? customerPreviewAttachments
+          : undefined,
     });
     results.customer = result.ok;
     if (!result.ok) {
@@ -999,40 +1067,52 @@ export async function sendOrderEmails(
       ),
     ];
 
-    const attachmentSummary = `${adminAttachments.length} file(s): ${designAttachments.length} preview(s), ${svgPrintAttachments.length} print SVG(s), ${stickerAttachments.length} sticker(s), ${originalAttachments.length} original upload(s)`;
+    const adminMk = true;
+    const adminLocale = "mk" as const;
+    const adminTotal = formatPrice(totalAmount, adminLocale);
+    const attachmentSummary = adminMk
+      ? `${adminAttachments.length} датотеки: ${designAttachments.length} преглед(и), ${svgPrintAttachments.length} SVG за печат, ${stickerAttachments.length} стикер(и), ${originalAttachments.length} оригинална/и фотографија/и`
+      : `${adminAttachments.length} file(s): ${designAttachments.length} preview(s), ${svgPrintAttachments.length} print SVG(s), ${stickerAttachments.length} sticker(s), ${originalAttachments.length} original upload(s)`;
 
     const adminHtml = buildEmailShell({
-      preheader: `New order ${orderNumber} from ${data.fullName} — ${total}`,
-      headerTitle: `New order ${orderNumber}`,
-      headerSubtitle: "Review the customer details, items, and attachments below.",
+      preheader: adminMk
+        ? `Нова нарачка ${orderNumber} од ${data.fullName} — ${adminTotal}`
+        : `New order ${orderNumber} from ${data.fullName} — ${total}`,
+      headerTitle: adminMk ? `Нова нарачка ${orderNumber}` : `New order ${orderNumber}`,
+      headerSubtitle: adminMk
+        ? "Детали за купувачот, артиклите и прилозите се подолу."
+        : "Review the customer details, items, and attachments below.",
       bodyRowsHtml: [
-        buildSummaryBanner(orderNumber, total, false),
-        buildAdminMetaSection(data, attachmentSummary),
+        buildSummaryBanner(orderNumber, adminTotal, adminMk),
+        buildAdminMetaSection(data, attachmentSummary, adminMk),
         buildOrderItemsEmailHtml(
-          data,
+          { ...data, locale: adminLocale },
           {
-            itemsHeading: "Items",
-            itemOf: "Item {current} of {total}",
-            designDetails: "Design preview",
+            itemsHeading: "Артикли",
+            itemOf: "Артикл {current} од {total}",
+            designDetails: "Преглед на дизајнот",
           },
           previewEmbeds,
         ),
         buildShippingRow(
           extras.shippingAmount,
-          false,
-          data.locale,
+          adminMk,
+          adminLocale,
           data.fulfillmentMethod === "pickup",
         ),
-        buildTotalRow(total, false),
+        buildTotalRow(adminTotal, adminMk),
       ].join(""),
-      footerNote:
-        "Print 8 admin notification · Open the attachments for print-ready files and originals.",
+      footerNote: adminMk
+        ? "Print 8 · Известување за админ · Отворете ги прилозите за датотеки за печатење и оригинали."
+        : "Print 8 admin notification · Open the attachments for print-ready files and originals.",
     });
 
     const result = await sendTransactionalEmail({
       from,
       to: adminEmail,
-      subject: `New order ${orderNumber} — Print 8`,
+      subject: adminMk
+        ? `Нова нарачка ${orderNumber} — Print 8`
+        : `New order ${orderNumber} — Print 8`,
       html: adminHtml,
       attachments:
         adminAttachments.length > 0 ? adminAttachments : undefined,
