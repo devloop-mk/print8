@@ -317,7 +317,7 @@ export function ProductPhotoUpload({
         <div
           role="status"
           aria-live="polite"
-          className="pointer-events-none fixed inset-x-0 top-16 z-[70] flex justify-center px-3 md:top-[4.25rem]"
+          className="pointer-events-none fixed inset-x-0 top-[calc(var(--site-sticky-top-offset)+0.5rem)] z-[70] flex justify-center px-3"
         >
           <div className="pointer-events-auto max-w-md rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-medium text-brand-950 shadow-lg">
             {t('uploadPleaseWait')}

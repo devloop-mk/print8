@@ -4,7 +4,12 @@
 
 @layer base {
   :root {
+    --promo-ribbon-height: 0px;
     --site-header-height: 4.5rem;
+    /* Promo ribbon (when visible) + sticky header — fixed shells & scroll padding */
+    --site-sticky-top-offset: calc(
+      var(--promo-ribbon-height, 0px) + var(--site-header-height, 4.5rem)
+    );
   }
 
   html {

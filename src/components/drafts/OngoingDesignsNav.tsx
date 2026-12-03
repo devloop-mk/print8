@@ -312,7 +312,7 @@ export function OngoingDesignsNav({
           id={panelId}
           className={cn(
             'z-[60] mt-2 w-[min(100vw-2rem,22rem)]',
-            'max-xl:fixed max-xl:inset-x-4 max-xl:top-[4.25rem] max-xl:mt-0 max-xl:w-auto',
+            'max-xl:fixed max-xl:inset-x-4 max-xl:top-[calc(var(--site-sticky-top-offset)+0.35rem)] max-xl:mt-0 max-xl:w-auto',
             'xl:absolute xl:right-0 xl:top-full',
           )}
         >

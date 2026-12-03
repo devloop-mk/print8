@@ -39,7 +39,7 @@ export function OutOfPrintAreaToast() {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 top-16 z-[70] flex justify-center px-3 md:top-[4.25rem]"
+      className="pointer-events-none fixed inset-x-0 top-[calc(var(--site-sticky-top-offset)+0.5rem)] z-[70] flex justify-center px-3"
     >
       <div className="pointer-events-auto flex max-w-md items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 shadow-lg">
         <AlertTriangle

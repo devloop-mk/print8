@@ -3,7 +3,7 @@
 import { useEffect, type ReactNode } from 'react';
 
 /**
- * Full-screen customizer shell pinned below the site header.
+ * Full-screen customizer shell pinned below the sticky promo ribbon + header.
  * Avoids fragile flex/min-height chains through main + PageTransition.
  */
 export function CustomizerViewport({ children }: { children: ReactNode }) {
@@ -17,7 +17,7 @@ export function CustomizerViewport({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 top-[var(--site-header-height,4.5rem)] z-30 flex flex-col overflow-hidden bg-white"
+      className="fixed inset-x-0 bottom-0 top-[var(--site-sticky-top-offset)] z-30 flex flex-col overflow-hidden bg-white"
     >
       {children}
     </div>

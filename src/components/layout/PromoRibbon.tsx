@@ -22,7 +22,7 @@ function syncPromoRibbonHeight(el: HTMLElement | null) {
 
   if (!el) {
 
-    document.documentElement.style.removeProperty('--promo-ribbon-height');
+    document.documentElement.style.setProperty('--promo-ribbon-height', '0px');
 
     return;
 

@@ -19,7 +19,7 @@ import {
 import { cn } from '@/lib/utils';
 
 export const CATALOG_RESULTS_SCROLL_MARGIN_CLASS =
-  'scroll-mt-[calc(var(--site-header-height,4.5rem)+0.75rem)]';
+  'scroll-mt-[calc(var(--site-sticky-top-offset)+0.75rem)]';
 
 const CATALOG_SCROLL_TARGET_SELECTOR =
   '#products-grid, #ready-designs, #product-designs, [data-catalog-scroll-target]';

@@ -9,8 +9,11 @@ html:has(.promo-flipbook-stage) body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: min(96vw, calc((100dvh - 5.5rem) * 1.415));
-  height: min(calc(100dvh - 5.5rem), 90vh);
+  width: min(
+    96vw,
+    calc((100dvh - var(--site-sticky-top-offset) - 1rem) * 1.415)
+  );
+  height: min(calc(100dvh - var(--site-sticky-top-offset) - 1rem), 90vh);
   overflow: hidden;
   isolation: isolate;
   contain: layout paint;
@@ -1289,8 +1292,11 @@ a.promo-product-title-link:hover .promo-product-title {
 
 @media screen and (max-width: 639px) {
   .promo-flipbook-stage {
-    width: min(calc(100vw - 1.25rem), calc((100dvh - 7.5rem) * 0.72));
-    height: min(calc(100dvh - 7.5rem), 84vh);
+    width: min(
+      calc(100vw - 1.25rem),
+      calc((100dvh - var(--site-sticky-top-offset) - 2rem) * 0.72)
+    );
+    height: min(calc(100dvh - var(--site-sticky-top-offset) - 2rem), 84vh);
   }
 }
 

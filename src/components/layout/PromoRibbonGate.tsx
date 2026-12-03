@@ -6,7 +6,7 @@ import { PromoRibbon } from '@/components/layout/PromoRibbon';
 import { shouldHidePromoRibbon } from '@/lib/promo/promo-ribbon-visibility';
 
 function clearPromoRibbonHeight() {
-  document.documentElement.style.removeProperty('--promo-ribbon-height');
+  document.documentElement.style.setProperty('--promo-ribbon-height', '0px');
 }
 
 export function PromoRibbonGate({ active }: { active: boolean }) {
