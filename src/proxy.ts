@@ -15,6 +15,7 @@ function isAuthCallbackPath(pathname: string): boolean {
 
 function redirectToCanonicalHost(request: NextRequest): NextResponse | null {
   if (process.env.NODE_ENV === 'development') return null;
+  if (process.env.SKIP_CANONICAL_HOST_REDIRECT === '1') return null;
 
   const canonical = getSiteUrl();
   const canonicalHost = new URL(canonical).host;

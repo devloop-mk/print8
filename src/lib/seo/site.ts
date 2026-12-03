@@ -1,5 +1,6 @@
 import type { Locale } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
+import { getRailwayPublicHost } from '@/lib/deploy/hosting';
 
 const DEFAULT_SITE_URL = 'https://print8.mk';
 
@@ -31,6 +32,11 @@ export function getSiteUrl() {
   const stableProductionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
   if (stableProductionHost) {
     return `https://${stableProductionHost.replace(/^https?:\/\//, '').replace(/\/$/, '')}`;
+  }
+
+  const railwayHost = getRailwayPublicHost();
+  if (railwayHost) {
+    return `https://${railwayHost}`;
   }
 
   // In local dev, fall back to localhost instead of the production domain so
