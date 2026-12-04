@@ -289,6 +289,7 @@ export function buildPremadeDesignCartPayload({
   quantity = 1,
   capturedPreview,
   capturedSidePreviews,
+  unitPriceOverride,
 }: {
   product: Product;
   design: ProductDesignTemplate;
@@ -297,6 +298,8 @@ export function buildPremadeDesignCartPayload({
   name: string;
   /** @deprecated Ignored — unit price is derived from product + print package. */
   price?: number;
+  /** When set (e.g. family pack bundle discount), overrides computed unit price. */
+  unitPriceOverride?: number;
   quantity?: number;
   capturedPreview?: string;
   /** Drinkware 3D snapshots (left/right profile views). */
@@ -312,7 +315,8 @@ export function buildPremadeDesignCartPayload({
   });
   const activeSide = getInitialCustomizerSide(design);
   const sides = getDesignSides(design);
-  const unitPrice = getPremadeDesignUnitPrice(product, design, size);
+  const unitPrice =
+    unitPriceOverride ?? getPremadeDesignUnitPrice(product, design, size);
 
   if (capturedSidePreviews?.leftDesignPreview && capturedSidePreviews?.rightDesignPreview) {
     return {

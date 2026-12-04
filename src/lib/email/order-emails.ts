@@ -24,6 +24,7 @@ import {
 import { attachHostedPreviewUrls } from "@/lib/email/attach-hosted-preview-urls";
 import type { OrderPreviewEmbed } from "@/lib/email/order-email-types";
 import { getSiteUrl, localePath } from "@/lib/seo/site";
+import { parseChristmasGiftSetCartState } from "@/lib/products/christmas-gift-set-cart-state";
 import {
   EMAIL_BRAND,
   escapeHtml,
@@ -207,6 +208,74 @@ function buildProductDesignDetailsInnerHtml(
 
     const sideLabel = sideLabelForEmail(side, isMk);
     rows.push(detailRow(sideLabel, parts.join("<br/>")));
+  }
+
+  if (typeof meta.familyPackId === "string" && meta.familyPackId) {
+    rows.unshift(
+      detailRow(
+        isMk ? "Семеен пакет" : "Family pack",
+        escapeHtml(meta.familyPackId),
+      ),
+    );
+  }
+  if (meta.isChristmasGiftSetPack === true) {
+    const raw = meta.giftSetPackData;
+    const state =
+      typeof raw === "string" ? parseChristmasGiftSetCartState(raw) : null;
+    if (state) {
+      const title = isMk ? state.titleMk : state.titleEn;
+      rows.unshift(
+        detailRow(
+          isMk ? "Подарочен сет" : "Gift set",
+          escapeHtml(title),
+        ),
+      );
+      for (const member of state.members) {
+        const label = isMk ? member.labelMk : member.labelEn;
+        const parts = [escapeHtml(label)];
+        if (member.size) {
+          parts.push(
+            isMk
+              ? `гол. ${escapeHtml(member.size)}`
+              : `size ${escapeHtml(member.size)}`,
+          );
+        }
+        rows.push(
+          detailRow(isMk ? "Вклучено" : "Included", parts.join(" · ")),
+        );
+      }
+    }
+  } else if (typeof meta.giftSetPackId === "string" && meta.giftSetPackId) {
+    rows.unshift(
+      detailRow(
+        isMk ? "Подарочен сет" : "Gift set",
+        escapeHtml(meta.giftSetPackId),
+      ),
+    );
+  }
+  if (typeof meta.familyPackNameDad === "string" && meta.familyPackNameDad) {
+    rows.unshift(
+      detailRow(
+        isMk ? "Име (татко)" : "Name (dad)",
+        escapeHtml(meta.familyPackNameDad),
+      ),
+    );
+  }
+  if (typeof meta.familyPackNameMom === "string" && meta.familyPackNameMom) {
+    rows.unshift(
+      detailRow(
+        isMk ? "Име (мајка)" : "Name (mom)",
+        escapeHtml(meta.familyPackNameMom),
+      ),
+    );
+  }
+  if (typeof meta.familyPackNameBaby === "string" && meta.familyPackNameBaby) {
+    rows.unshift(
+      detailRow(
+        isMk ? "Име (бебе)" : "Name (baby)",
+        escapeHtml(meta.familyPackNameBaby),
+      ),
+    );
   }
 
   if (typeof meta.size === "string" && meta.size) {

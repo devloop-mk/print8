@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { getTurnstileSiteKey } from '@/lib/security/turnstile-public';
+import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
 
 const SITE_KEY = getTurnstileSiteKey();
 
@@ -71,6 +72,7 @@ export function TurnstileWidget({
   const widgetIdRef = useRef<string | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [configError, setConfigError] = useState(false);
+  const [booting, setBooting] = useState(true);
 
   useEffect(() => {
     if (!SITE_KEY || !containerRef.current) return;
@@ -78,6 +80,7 @@ export function TurnstileWidget({
     let cancelled = false;
     setLoadError(false);
     setConfigError(false);
+    setBooting(true);
 
     loadTurnstileScript()
       .then(() => {
@@ -97,10 +100,12 @@ export function TurnstileWidget({
           },
           theme: 'light',
         });
+        if (!cancelled) setBooting(false);
       })
       .catch((err) => {
         console.error('[TurnstileWidget]', err);
         if (!cancelled) setLoadError(true);
+        if (!cancelled) setBooting(false);
       });
 
     return () => {
@@ -116,6 +121,18 @@ export function TurnstileWidget({
 
   return (
     <div className={className}>
+      {booting && !loadError && !configError ? (
+        <div
+          className="mb-2 space-y-2 rounded-lg border border-amber-200/80 bg-amber-50/80 px-3 py-2.5"
+          role="status"
+          aria-live="polite"
+        >
+          <p className="text-center text-sm font-bold uppercase tracking-[0.08em] text-amber-800">
+            {t('uploadPreparing')}
+          </p>
+          <LoadingIndicator label="" size="sm" />
+        </div>
+      ) : null}
       {configError ? (
         <p className="text-sm text-red-600">{t('turnstileConfigError')}</p>
       ) : loadError ? (

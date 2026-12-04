@@ -116,6 +116,14 @@ export function buildCouplePackDetailUrl(packId: string) {
   return `/products/design/couple/${packId}`;
 }
 
+export function buildChristmasFamilyPackDetailUrl(packId: string) {
+  return `/products/design/christmas-family/${packId}`;
+}
+
+export function buildChristmasGiftSetPackDetailUrl(packId: string) {
+  return `/products/design/christmas-gift-set/${packId}`;
+}
+
 export function getProductPaths(
   productId: string,
   productType: string,

@@ -2556,11 +2556,23 @@
     "christmasArchive": {
       "eyebrow": "Божиќ",
       "title": "Божиќни дизајни",
+      "packsTitle": "Семејни пакети",
+      "packsSubtitle": "2 дуксери за родители + бодија за бебе — 10% попуст на пакетот (прикажана е цената без попуст прецртана).",
       "gridTitle": "Сите божиќни дизајни",
       "resultsCount": "{count, plural, one {# божиќен дизајн} other {# божиќни дизајни}}",
       "back": "Назад",
       "footerHint": "Барате дизајн што не е божиќен?",
-      "footerLink": "Сите готови дизајни"
+      "footerLink": "Сите готови дизајни",
+      "seeAllBodysuitDesigns": "Види ги сите божиќни дизајни за боди ({count})",
+      "showFewerBodysuitDesigns": "Прикажи помалку бодија",
+      "seeAllFamilyPacks": "Види ги сите семејни пакети ({count})",
+      "showFewerFamilyPacks": "Прикажи помалку пакети",
+      "giftSetsTitle": "Подарочни сетови",
+      "giftSetsSubtitle": "Торба + боди за бебе + шолја — 10% попуст на сетот (прекршена е цената без попуст).",
+      "seeAllGiftSets": "Види ги сите подарочни сетови ({count})",
+      "showFewerGiftSets": "Прикажи помалку сетови",
+      "jumpToAllChristmasDesigns": "Види ги сите божиќни дизајни",
+      "backToAllChristmasDesigns": "Назад кон сите божиќни дизајни"
     },
     "kidsArchive": {
       "eyebrow": "Деца и роденден",
@@ -3033,6 +3045,35 @@
         "standardThermos": "500 ml изолирана",
         "machineWash30": "Машинско перење на 30°C, наопаку"
       }
+    },
+    "christmasFamilyPacks": {
+      "badge": "Семеен пакет",
+      "packIncludesShort": "2 дуксери + боди",
+      "packIncludes": "Вклучува 2 дуксери (татко и мајка) и 1 боди за бебе — нарачајте ги заедно со попуст.",
+      "discountBadge": "−{percent}% пакет",
+      "namesHeading": "Имиња за печат",
+      "namesHint": "Напишете ги имињата како што треба да се испечатат (кирилица или латиница).",
+      "nameDad": "Име — татко",
+      "nameMom": "Име — мајка",
+      "nameBaby": "Име — бебе",
+      "nameRequired": "Внесете {field}.",
+      "memberColor": "Боја на производот",
+      "addPack": "Додади семеен пакет",
+      "adding": "Се додава…",
+      "previewNote": "Под секој парче изберете боја — прегледот се ажурира веднаш. Лево е композицијата на целиот сет.",
+      "metaDescription": "Семеен божиќен пакет — {name}."
+    },
+    "christmasGiftSetPacks": {
+      "badge": "Подарочен сет",
+      "packIncludesShort": "торба + боди + шолја",
+      "packIncludes": "Вклучува платнена торба, боди за бебе и керамичка шолја — нарачајте го сетот со попуст.",
+      "discountBadge": "−{percent}% сет",
+      "memberColor": "Боја на производот",
+      "addPack": "Додади подарочен сет",
+      "adding": "Се додава…",
+      "previewNote": "Подолу избирате големина и боја само каде постои избор.",
+      "fixedMemberDesignFromCover": "дизајн и боја како на сликата",
+      "metaDescription": "Божиќен подарочен сет — {name}."
     },
     "couplePacks": {
       "badge": "Парски пакет",
@@ -3567,6 +3608,9 @@
     "addedClose": "Затвори",
     "quantity": "Кол.",
     "remove": "Отстрани",
+    "removedFromCart": "„{name}“ е отстрането од кошничката.",
+    "undoRemove": "Врати",
+    "dismissRemovalUndo": "Затвори",
     "subtotal": "Меѓузбир",
     "delivery": "Испорака",
     "deliveryFree": "Бесплатно",
@@ -3587,6 +3631,12 @@
     "changeSize": "Промени големина",
     "editDesign": "Уреди дизајн",
     "customizeBrandingPack": "Прилагоди пакет",
+    "customizeGiftSet": "Промени сет",
+    "christmasGiftSet": {
+      "color": "Боја",
+      "size": "Големина",
+      "changeBodysuitSize": "Промени големина на боди"
+    },
     "magnetPreview": "Магнет",
     "productPreview": "Производ",
     "uploadPreview": "Ваша слика",

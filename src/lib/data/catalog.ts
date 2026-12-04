@@ -3,6 +3,8 @@ import { drinkwarePackTemplates } from '@/lib/data/drinkware-pack';
 import { babyPackTemplates } from '@/lib/data/baby-pack';
 import { christmasBabyPackTemplates } from '@/lib/data/christmas-baby-pack';
 import { christmasGiftPackTemplates } from '@/lib/data/christmas-gift-pack';
+import { christmasFamilyDesignTemplates } from '@/lib/data/christmas-family-designs';
+import { christmasGiftSetDesignTemplates } from '@/lib/data/christmas-gift-set-designs';
 import { trendingMkPackTemplates } from '@/lib/data/trending-mk-pack';
 import { chemistryDramaPackTemplates } from '@/lib/data/chemistry-drama-pack';
 import { trendingCollectionsPackTemplates } from '@/lib/data/trending-collections-pack';
@@ -1277,6 +1279,8 @@ export const productDesignTemplates: ProductDesignTemplate[] = [
   ...babyPackTemplates,
   ...christmasBabyPackTemplates,
   ...christmasGiftPackTemplates,
+  ...christmasFamilyDesignTemplates,
+  ...christmasGiftSetDesignTemplates,
   ...trendingMkPackTemplates,
   ...chemistryDramaPackTemplates,
   ...trendingCollectionsPackTemplates,

@@ -2556,11 +2556,23 @@
     "christmasArchive": {
       "eyebrow": "Christmas",
       "title": "Christmas designs",
+      "packsTitle": "Family packs",
+      "packsSubtitle": "Two parent hoodies + baby bodysuit — 10% pack discount (regular total shown crossed out).",
       "gridTitle": "All Christmas designs",
       "resultsCount": "{count, plural, one {# Christmas design} other {# Christmas designs}}",
       "back": "Back",
       "footerHint": "Looking for a design that is not Christmas?",
-      "footerLink": "All ready designs"
+      "footerLink": "All ready designs",
+      "seeAllBodysuitDesigns": "See all Christmas bodysuit designs ({count})",
+      "showFewerBodysuitDesigns": "Show fewer bodysuits",
+      "seeAllFamilyPacks": "See all family packs ({count})",
+      "showFewerFamilyPacks": "Show fewer packs",
+      "giftSetsTitle": "Gift sets",
+      "giftSetsSubtitle": "Tote + baby bodysuit + mug — 10% off the set (list price shown struck through).",
+      "seeAllGiftSets": "See all gift sets ({count})",
+      "showFewerGiftSets": "Show fewer gift sets",
+      "jumpToAllChristmasDesigns": "See all Christmas designs",
+      "backToAllChristmasDesigns": "Back to all Christmas designs"
     },
     "kidsArchive": {
       "eyebrow": "Kids & birthday",
@@ -3035,6 +3047,35 @@
         "standardThermos": "500 ml insulated",
         "machineWash30": "Machine wash at 30°C, inside out"
       }
+    },
+    "christmasFamilyPacks": {
+      "badge": "Family pack",
+      "packIncludesShort": "2 hoodies + bodysuit",
+      "packIncludes": "Includes dad and mom hoodies plus one baby bodysuit — order together with a pack discount.",
+      "discountBadge": "−{percent}% pack",
+      "namesHeading": "Names to print",
+      "namesHint": "Enter names exactly as they should appear on the product.",
+      "nameDad": "Dad name (pill under DAD)",
+      "nameMom": "Mom name (pill under MOM)",
+      "nameBaby": "Baby name",
+      "nameRequired": "Please enter {field}.",
+      "memberColor": "Product color",
+      "addPack": "Add family pack",
+      "adding": "Adding…",
+      "previewNote": "Pick a color under each piece — the preview updates right away. The large image on the left shows the full set.",
+      "metaDescription": "Christmas family pack — {name}."
+    },
+    "christmasGiftSetPacks": {
+      "badge": "Gift set",
+      "packIncludesShort": "tote + bodysuit + mug",
+      "packIncludes": "Includes a canvas tote, baby bodysuit, and ceramic mug — order the set with a discount.",
+      "discountBadge": "−{percent}% set",
+      "memberColor": "Product color",
+      "addPack": "Add gift set",
+      "adding": "Adding…",
+      "previewNote": "Below, choose size and color only where options are available.",
+      "fixedMemberDesignFromCover": "design and color as on the image",
+      "metaDescription": "Christmas gift set — {name}."
     },
     "couplePacks": {
       "badge": "Couple pack",
@@ -3571,6 +3612,9 @@
     "addedClose": "Close",
     "quantity": "Qty",
     "remove": "Remove",
+    "removedFromCart": "“{name}” was removed from your cart.",
+    "undoRemove": "Undo",
+    "dismissRemovalUndo": "Dismiss",
     "subtotal": "Subtotal",
     "delivery": "Delivery",
     "deliveryFree": "Free",
@@ -3591,6 +3635,12 @@
     "changeSize": "Change size",
     "editDesign": "Edit design",
     "customizeBrandingPack": "Customize pack",
+    "customizeGiftSet": "Change set options",
+    "christmasGiftSet": {
+      "color": "Color",
+      "size": "Size",
+      "changeBodysuitSize": "Change bodysuit size"
+    },
     "magnetPreview": "Magnet",
     "productPreview": "Product",
     "uploadPreview": "Your image",

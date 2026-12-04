@@ -6,11 +6,23 @@ import {
 } from '@/lib/data/catalog';
 import { christmasBabyPackTemplates } from '@/lib/data/christmas-baby-pack';
 import { christmasGiftPackTemplates } from '@/lib/data/christmas-gift-pack';
+import { christmasFamilyDesignTemplates } from '@/lib/data/christmas-family-designs';
+import { getChristmasFamilyPackTemplates } from '@/lib/data/christmas-family-pack';
+import { getChristmasGiftSetPackTemplates } from '@/lib/data/christmas-gift-set-pack';
 import type { ProductDesignCatalogEntry } from '@/lib/products/design-catalog';
 
 export const CHRISTMAS_BABY_COLLECTION = 'christmas-baby';
 export const CHRISTMAS_GIFT_COLLECTION = 'christmas';
 export const CHRISTMAS_BODYSUIT_PRODUCT_ID = 'bodysuit-basic';
+
+/** Christmas archive: bodysuit rows are long — preview count before “see all”. */
+export const CHRISTMAS_BODYSUIT_ARCHIVE_PREVIEW_COUNT = 8;
+
+/** Mobile: family packs shown before “see all” (1-col full width). */
+export const CHRISTMAS_FAMILY_PACK_MOBILE_PREVIEW_COUNT = 2;
+
+/** Mobile: gift set packs shown before “see all”. */
+export const CHRISTMAS_GIFT_SET_PACK_MOBILE_PREVIEW_COUNT = 2;
 
 const CHRISTMAS_GROUP_ORDER: readonly ProductType[] = [
   'bodysuit',
@@ -35,7 +47,19 @@ export const CHRISTMAS_HOME_FEATURED_IDS = [
 ] as const;
 
 export function getChristmasDesignTemplates(): readonly ProductDesignTemplate[] {
-  return [...christmasBabyPackTemplates, ...christmasGiftPackTemplates];
+  return [
+    ...christmasBabyPackTemplates,
+    ...christmasGiftPackTemplates,
+    ...christmasFamilyDesignTemplates,
+  ];
+}
+
+export function getChristmasFamilyPacks() {
+  return getChristmasFamilyPackTemplates();
+}
+
+export function getChristmasGiftSetPacks() {
+  return getChristmasGiftSetPackTemplates();
 }
 
 function productForDesign(design: ProductDesignTemplate): Product | undefined {

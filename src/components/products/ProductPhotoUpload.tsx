@@ -105,6 +105,19 @@ export function ProductPhotoUpload({
 
   const isDisabled = uploadLoading || uploading || Boolean(cropSource) || !token;
 
+  const awaitingUploadGate =
+    !token && !uploading && !cropSource && (uploadLoading || pendingTurnstile);
+
+  const uploadGateWaitNotice = awaitingUploadGate ? (
+    <p
+      className="pt-1 text-center text-sm font-bold uppercase tracking-[0.08em] text-amber-800"
+      role="status"
+      aria-live="polite"
+    >
+      {t('uploadPleaseWait')}
+    </p>
+  ) : null;
+
   useEffect(() => {
     return () => {
       if (waitToastTimeoutRef.current) {
@@ -351,7 +364,7 @@ export function ProductPhotoUpload({
       ) : null}
 
       {pendingTurnstile ? (
-        <p className="text-sm text-ink-600">{tc('uploadTurnstileHint')}</p>
+        <p className="text-xs leading-snug text-ink-500">{tc('uploadTurnstileHint')}</p>
       ) : null}
 
       {!token && !uploadLoading && !uploading && !pendingTurnstile && !sessionErrorMessage ? (
@@ -364,16 +377,22 @@ export function ProductPhotoUpload({
           <p className="text-xs text-ink-500">
             {tc('uploadImageFormatsHint', { max: maxSizeLabel })}
           </p>
-          <div onClick={handleDisabledUploadClick}>
+          <div className="space-y-1" onClick={handleDisabledUploadClick}>
             <button
               type="button"
               onClick={openFilePicker}
               disabled={isDisabled}
+              aria-describedby={
+                awaitingUploadGate ? 'product-photo-upload-wait' : undefined
+              }
               className="inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-ink-300 px-4 py-3 text-sm font-medium text-ink-600 transition hover:border-brand-500 hover:text-brand-600 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Upload className="h-5 w-5" />
               {t('attachImage')}
             </button>
+            {uploadGateWaitNotice ? (
+              <div id="product-photo-upload-wait">{uploadGateWaitNotice}</div>
+            ) : null}
           </div>
         </>
       ) : (
@@ -388,15 +407,21 @@ export function ProductPhotoUpload({
             <Crop className="h-4 w-4" />
             {t('cropPhoto')}
           </Button>
-          <div onClick={handleDisabledUploadClick}>
+          <div className="space-y-1" onClick={handleDisabledUploadClick}>
             <Button
               type="button"
               variant="outline"
               onClick={openFilePicker}
               disabled={isDisabled}
+              aria-describedby={
+                awaitingUploadGate ? 'product-photo-upload-wait' : undefined
+              }
             >
               {t('replacePhoto')}
             </Button>
+            {uploadGateWaitNotice ? (
+              <div id="product-photo-upload-wait">{uploadGateWaitNotice}</div>
+            ) : null}
           </div>
         </div>
       )}

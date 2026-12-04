@@ -1,25 +1,76 @@
 'use client';
 
+import { useCallback, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Snowflake } from 'lucide-react';
 import { ProductDesignCatalogCard } from '@/components/products/ProductDesignCatalogCard';
 import { DesignTemplatePreview } from '@/components/products/DesignTemplatePreview';
 import { ArchiveBackLink } from '@/components/products/ArchiveBackLink';
-import { CatalogGridLayout } from '@/components/catalog/CatalogGrid';
+import {
+  CatalogGridLayout,
+  getCatalogItemClassName,
+  getCatalogWideItemClassName,
+  useOptionalCatalogGrid,
+} from '@/components/catalog/CatalogGrid';
 import { Reveal } from '@/components/motion/Reveal';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import {
   resolveDesignProduct,
   type ProductDesignCatalogEntry,
 } from '@/lib/products/design-catalog';
-import { groupChristmasCatalogEntries } from '@/lib/products/christmas-designs';
+import {
+  CHRISTMAS_BODYSUIT_ARCHIVE_PREVIEW_COUNT,
+  CHRISTMAS_FAMILY_PACK_MOBILE_PREVIEW_COUNT,
+  CHRISTMAS_GIFT_SET_PACK_MOBILE_PREVIEW_COUNT,
+  groupChristmasCatalogEntries,
+} from '@/lib/products/christmas-designs';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { Button } from '@/components/ui/Button';
+import type { ChristmasFamilyPackTemplate } from '@/lib/data/christmas-family-pack';
+import type { ChristmasGiftSetPackTemplate } from '@/lib/data/christmas-gift-set-pack';
+import type { ProductDesignTemplate } from '@/lib/data/catalog';
+import { ChristmasFamilyPackCard } from '@/components/products/ChristmasFamilyPackCard';
+import { ChristmasGiftSetPackCard } from '@/components/products/ChristmasGiftSetPackCard';
 import { getProductDesignDisplayName } from '@/lib/products/design-display-name';
 import { PRODUCT_OFFERING_PATHS } from '@/lib/products/paths';
 import { cn } from '@/lib/utils';
 
 const heroPreviewFrameClass =
   'rounded-none border-0 bg-transparent shadow-none';
+
+/** Grid column span must live on the grid’s direct child (not inside the card). */
+function CatalogGridReveal({
+  children,
+  wide = false,
+  className,
+  delay = 0,
+  y = 18,
+  duration = 520,
+}: {
+  children: ReactNode;
+  wide?: boolean;
+  className?: string;
+  delay?: number;
+  y?: number;
+  duration?: number;
+}) {
+  const grid = useOptionalCatalogGrid();
+  return (
+    <Reveal
+      delay={delay}
+      y={y}
+      duration={duration}
+      className={cn(
+        'h-full min-w-0',
+        wide ? getCatalogWideItemClassName(grid) : getCatalogItemClassName(grid),
+        className,
+      )}
+    >
+      {children}
+    </Reveal>
+  );
+}
 
 function ChristmasHeroBodysuit({
   entry,
@@ -44,13 +95,46 @@ function ChristmasHeroBodysuit({
 
 export function ChristmasDesignsArchive({
   entries,
+  familyPacks = [],
+  familyPackDesigns = {},
+  giftSetPacks = [],
+  giftSetPackDesigns = {},
 }: {
   entries: ProductDesignCatalogEntry[];
+  familyPacks?: ChristmasFamilyPackTemplate[];
+  familyPackDesigns?: Record<string, ProductDesignTemplate>;
+  giftSetPacks?: ChristmasGiftSetPackTemplate[];
+  giftSetPackDesigns?: Record<string, ProductDesignTemplate>;
 }) {
   const t = useTranslations('products.christmasArchive');
   const types = useTranslations('products.typesPlural');
   const reducedMotion = useReducedMotion();
   const groups = groupChristmasCatalogEntries(entries);
+  const [bodysuitsExpanded, setBodysuitsExpanded] = useState(false);
+  const [familyPacksExpanded, setFamilyPacksExpanded] = useState(false);
+  const [giftSetPacksExpanded, setGiftSetPacksExpanded] = useState(false);
+  const isSmUp = useMediaQuery('(min-width: 640px)');
+
+  const scrollToChristmasDesigns = useCallback(() => {
+    document.getElementById('christmas-all-designs')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  }, []);
+
+  const collapseFamilyPacksOnMobile =
+    !isSmUp && familyPacks.length > CHRISTMAS_FAMILY_PACK_MOBILE_PREVIEW_COUNT;
+  const visibleFamilyPacks =
+    collapseFamilyPacksOnMobile && !familyPacksExpanded
+      ? familyPacks.slice(0, CHRISTMAS_FAMILY_PACK_MOBILE_PREVIEW_COUNT)
+      : familyPacks;
+
+  const collapseGiftSetPacksOnMobile =
+    !isSmUp && giftSetPacks.length > CHRISTMAS_GIFT_SET_PACK_MOBILE_PREVIEW_COUNT;
+  const visibleGiftSetPacks =
+    collapseGiftSetPacksOnMobile && !giftSetPacksExpanded
+      ? giftSetPacks.slice(0, CHRISTMAS_GIFT_SET_PACK_MOBILE_PREVIEW_COUNT)
+      : giftSetPacks;
   const featured = [
     entries.find((entry) => entry.design.productTypes[0] === 'bodysuit'),
     entries.find((entry) => entry.design.productTypes[0] === 'hoodie'),
@@ -113,7 +197,162 @@ export function ChristmasDesignsArchive({
       </section>
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-        <div className="mb-6 sm:mb-8">
+        {familyPacks.length > 0 ? (
+          <section
+            id="christmas-family-packs"
+            className="mb-12 scroll-mt-[calc(var(--site-sticky-top-offset)+0.75rem)] sm:mb-14"
+          >
+            <h2 className="font-display text-2xl font-bold text-ink-900 sm:text-3xl">
+              {t('packsTitle')}
+            </h2>
+            <p className="mt-1 text-sm text-ink-600 sm:text-base">{t('packsSubtitle')}</p>
+            {collapseFamilyPacksOnMobile && familyPacksExpanded ? (
+              <div className="mt-4 sm:hidden">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="h-auto px-0 text-brand-700 hover:bg-transparent hover:text-brand-800"
+                  onClick={() => {
+                    setFamilyPacksExpanded(false);
+                    scrollToChristmasDesigns();
+                  }}
+                >
+                  {t('backToAllChristmasDesigns')}
+                </Button>
+              </div>
+            ) : null}
+            <CatalogGridLayout
+              defaultMobileColumns={1}
+              defaultDesktopColumns={3}
+              mobileColumnToggle={false}
+              desktopColumnToggle={false}
+              className="mt-6"
+            >
+              {visibleFamilyPacks.map((pack, index) => (
+                <CatalogGridReveal
+                  key={pack.id}
+                  delay={reducedMotion ? 0 : Math.min(index * 50, 200)}
+                >
+                  <ChristmasFamilyPackCard
+                    pack={pack}
+                    initialDesigns={familyPackDesigns}
+                    spanGridColumns={false}
+                  />
+                </CatalogGridReveal>
+              ))}
+              {collapseFamilyPacksOnMobile ? (
+                <div className="col-span-full flex flex-col items-stretch gap-2 pt-2 sm:hidden">
+                  {!familyPacksExpanded ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setFamilyPacksExpanded(true)}
+                    >
+                      {t('seeAllFamilyPacks', { count: familyPacks.length })}
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setFamilyPacksExpanded(false)}
+                    >
+                      {t('showFewerFamilyPacks')}
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={scrollToChristmasDesigns}
+                  >
+                    {t('jumpToAllChristmasDesigns')}
+                  </Button>
+                </div>
+              ) : null}
+            </CatalogGridLayout>
+          </section>
+        ) : null}
+
+        {giftSetPacks.length > 0 ? (
+          <section
+            id="christmas-gift-set-packs"
+            className="mb-12 scroll-mt-[calc(var(--site-sticky-top-offset)+0.75rem)] sm:mb-14"
+          >
+            <h2 className="font-display text-2xl font-bold text-ink-900 sm:text-3xl">
+              {t('giftSetsTitle')}
+            </h2>
+            <p className="mt-1 text-sm text-ink-600 sm:text-base">
+              {t('giftSetsSubtitle')}
+            </p>
+            {collapseGiftSetPacksOnMobile && giftSetPacksExpanded ? (
+              <div className="mt-4 sm:hidden">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="h-auto px-0 text-brand-700 hover:bg-transparent hover:text-brand-800"
+                  onClick={() => {
+                    setGiftSetPacksExpanded(false);
+                    scrollToChristmasDesigns();
+                  }}
+                >
+                  {t('backToAllChristmasDesigns')}
+                </Button>
+              </div>
+            ) : null}
+            <CatalogGridLayout
+              defaultMobileColumns={1}
+              defaultDesktopColumns={3}
+              mobileColumnToggle={false}
+              desktopColumnToggle={false}
+              className="mt-6"
+            >
+              {visibleGiftSetPacks.map((pack, index) => (
+                <CatalogGridReveal
+                  key={pack.id}
+                  delay={reducedMotion ? 0 : Math.min(index * 50, 200)}
+                >
+                  <ChristmasGiftSetPackCard
+                    pack={pack}
+                    initialDesigns={giftSetPackDesigns}
+                    spanGridColumns={false}
+                  />
+                </CatalogGridReveal>
+              ))}
+              {collapseGiftSetPacksOnMobile ? (
+                <div className="col-span-full flex flex-col items-stretch gap-2 pt-2 sm:hidden">
+                  {!giftSetPacksExpanded ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setGiftSetPacksExpanded(true)}
+                    >
+                      {t('seeAllGiftSets', { count: giftSetPacks.length })}
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setGiftSetPacksExpanded(false)}
+                    >
+                      {t('showFewerGiftSets')}
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={scrollToChristmasDesigns}
+                  >
+                    {t('jumpToAllChristmasDesigns')}
+                  </Button>
+                </div>
+              ) : null}
+            </CatalogGridLayout>
+          </section>
+        ) : null}
+
+        <div
+          id="christmas-all-designs"
+          className="mb-6 scroll-mt-[calc(var(--site-sticky-top-offset)+0.75rem)] sm:mb-8"
+        >
           <h2 className="font-display text-2xl font-bold text-ink-900 sm:text-3xl">
             {t('gridTitle')}
           </h2>
@@ -122,8 +361,17 @@ export function ChristmasDesignsArchive({
           </p>
         </div>
 
-        <CatalogGridLayout defaultMobileColumns={1}>
-          {groups.map((group, groupIndex) => (
+        <CatalogGridLayout defaultMobileColumns={1} defaultDesktopColumns={4}>
+          {groups.map((group, groupIndex) => {
+            const bodysuitLimit = CHRISTMAS_BODYSUIT_ARCHIVE_PREVIEW_COUNT;
+            const collapseBodysuits =
+              group.type === 'bodysuit' && group.entries.length > bodysuitLimit;
+            const visibleEntries =
+              collapseBodysuits && !bodysuitsExpanded
+                ? group.entries.slice(0, bodysuitLimit)
+                : group.entries;
+
+            return (
             <div key={group.type} className="contents">
               <h3
                 className={cn(
@@ -133,26 +381,46 @@ export function ChristmasDesignsArchive({
               >
                 {types(group.type)}
               </h3>
-              {group.entries.map((entry, index) => (
-                <Reveal
+              {visibleEntries.map((entry, index) => (
+                <CatalogGridReveal
                   key={entry.design.id}
                   delay={reducedMotion ? 0 : Math.min(index * 40, 280)}
-                  y={18}
-                  duration={520}
                 >
-                  <div className="h-full">
-                    <ProductDesignCatalogCard
-                      entry={entry}
-                      colorFilter="all"
-                      preferredProductId={entry.products[0]?.id}
-                      preferredProductType={group.type}
-                      orderButtonClassName="border-[#143024] bg-[#1a4a34] bg-none from-transparent to-transparent text-white hover:border-[#10281c] hover:bg-[#10281c] hover:from-transparent hover:to-transparent focus-visible:outline-[#1a4a34]"
-                    />
-                  </div>
-                </Reveal>
+                  <ProductDesignCatalogCard
+                    entry={entry}
+                    colorFilter="all"
+                    preferredProductId={entry.products[0]?.id}
+                    preferredProductType={group.type}
+                    orderButtonClassName="border-[#143024] bg-[#1a4a34] bg-none from-transparent to-transparent text-white hover:border-[#10281c] hover:bg-[#10281c] hover:from-transparent hover:to-transparent focus-visible:outline-[#1a4a34]"
+                  />
+                </CatalogGridReveal>
               ))}
+              {collapseBodysuits ? (
+                <div className="col-span-full flex justify-center pt-2">
+                  {!bodysuitsExpanded ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setBodysuitsExpanded(true)}
+                    >
+                      {t('seeAllBodysuitDesigns', {
+                        count: group.entries.length,
+                      })}
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => setBodysuitsExpanded(false)}
+                    >
+                      {t('showFewerBodysuitDesigns')}
+                    </Button>
+                  )}
+                </div>
+              ) : null}
             </div>
-          ))}
+            );
+          })}
         </CatalogGridLayout>
 
         <p className="mt-10 text-center text-sm text-ink-500">

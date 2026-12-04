@@ -46,6 +46,14 @@ import {
   getBrandingPackCartPreviewImages,
   isBrandingPackCartItem,
 } from "@/lib/products/branding-pack-cart";
+import {
+  buildChristmasGiftSetCartItemUpdateForBodysuitSize,
+  buildChristmasGiftSetPackEditUrl,
+  getChristmasGiftSetCartPreviewImages,
+  getChristmasGiftSetStateFromCartItem,
+  isChristmasGiftSetCartItem,
+} from "@/lib/products/christmas-gift-set-cart";
+import { ChristmasGiftSetCartDetails } from "@/components/cart/ChristmasGiftSetCartDetails";
 import { buildDesignEditUrl } from "@/lib/cart/design-cart";
 import { CartDrinkwarePreview } from "@/components/cart/CartDrinkwarePreview";
 import { CartDeliveryNotice } from "@/components/cart/CartDeliveryNotice";
@@ -149,6 +157,16 @@ export function CartPageContent() {
 
 
 
+  function handleGiftSetBodysuitSizeChange(itemId: string, newSize: string) {
+    const item = items.find((i) => i.id === itemId);
+    if (!item) return;
+    const patch = buildChristmasGiftSetCartItemUpdateForBodysuitSize(
+      item,
+      newSize,
+    );
+    if (patch) updateItem(itemId, patch);
+  }
+
   function handleSizeChange(
     itemId: string,
     newSize: string,
@@ -195,8 +213,14 @@ export function CartPageContent() {
 
           {items.map((item) => {
 
-            const previewImages = isBrandingPackCartItem(item)
+            const isGiftSetPack = isChristmasGiftSetCartItem(item);
+            const isBrandingPack = isBrandingPackCartItem(item);
+            const isAggregatedPack = isBrandingPack || isGiftSetPack;
+
+            const previewImages = isBrandingPack
               ? getBrandingPackCartPreviewImages(item)
+              : isGiftSetPack
+                ? getChristmasGiftSetCartPreviewImages(item, locale)
               : getCartItemPreviewImages(item, {
               front: tc('front'),
               back: tc('back'),
@@ -207,25 +231,31 @@ export function CartPageContent() {
               upload: t('uploadPreview'),
             });
 
-            const product = isBrandingPackCartItem(item)
+            const product = isAggregatedPack
               ? undefined
               : getCartItemProduct(item);
 
-            const color = isBrandingPackCartItem(item)
+            const color = isAggregatedPack
               ? undefined
               : getCartItemColor(item);
 
-            const size = isBrandingPackCartItem(item)
+            const size = isAggregatedPack
               ? undefined
               : getCartItemSize(item);
 
-            const editUrl = isBrandingPackCartItem(item)
+            const giftSetState = isGiftSetPack
+              ? getChristmasGiftSetStateFromCartItem(item)
+              : null;
+
+            const editUrl = isBrandingPack
               ? buildBrandingPackEditUrl(item.id)
+              : isGiftSetPack && giftSetState
+                ? buildChristmasGiftSetPackEditUrl(giftSetState.packId)
               : item.type === "design"
                 ? buildDesignEditUrl(item)
                 : buildCustomizerEditUrl(item);
 
-            const showEdit = isBrandingPackCartItem(item)
+            const showEdit = isAggregatedPack
               ? true
               : item.type === "design"
                 ? Boolean(editUrl)
@@ -421,6 +451,14 @@ export function CartPageContent() {
                       {isWeddingPrintCartItem(item) ? (
                         <WeddingPrintCartDetails item={item} />
                       ) : null}
+                      {isGiftSetPack ? (
+                        <ChristmasGiftSetCartDetails
+                          item={item}
+                          onBodysuitSizeChange={(nextSize) =>
+                            handleGiftSetBodysuitSizeChange(item.id, nextSize)
+                          }
+                        />
+                      ) : null}
 
                     </div>
 
@@ -496,9 +534,11 @@ export function CartPageContent() {
 
                           <Pencil className="h-3.5 w-3.5" />
 
-                          {isBrandingPackCartItem(item)
+                          {isBrandingPack
                             ? t("customizeBrandingPack")
-                            : t("editDesign")}
+                            : isGiftSetPack
+                              ? t("customizeGiftSet")
+                              : t("editDesign")}
 
                         </Button>
 

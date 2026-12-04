@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { products } from '@/lib/data/catalog';
 import { couplePackTemplates } from '@/lib/data/couple-pack';
+import { christmasFamilyPackTemplates } from '@/lib/data/christmas-family-pack';
+import { christmasGiftSetPackTemplates } from '@/lib/data/christmas-gift-set-pack';
 import { LEGAL_PAGE_PATHS } from '@/lib/legal/pages';
 import { routing } from '@/i18n/routing';
 import { getSiteUrl, localePath } from '@/lib/seo/site';
@@ -87,6 +89,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     for (const pack of couplePackTemplates) {
       entries.push(
         entry(locale, `/products/design/couple/${pack.id}`, { priority: 0.5 }),
+      );
+    }
+
+    for (const pack of christmasFamilyPackTemplates) {
+      entries.push(
+        entry(locale, `/products/design/christmas-family/${pack.id}`, {
+          priority: 0.5,
+        }),
+      );
+    }
+
+    for (const pack of christmasGiftSetPackTemplates) {
+      entries.push(
+        entry(locale, `/products/design/christmas-gift-set/${pack.id}`, {
+          priority: 0.5,
+        }),
       );
     }
 
