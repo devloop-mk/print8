@@ -53,6 +53,10 @@ export function ChristmasFamilyPackDetail({
     useRef<HTMLDivElement>(null),
     useRef<HTMLDivElement>(null),
   ] as const;
+  const namesSectionRef = useRef<HTMLDivElement>(null);
+  const nameFieldRefs = useRef<
+    Partial<Record<ChristmasFamilyNameFieldKey, HTMLInputElement | null>>
+  >({});
 
   const staticDesign0 = initialDesigns?.[0] ?? null;
   const staticDesign1 = initialDesigns?.[1] ?? null;
@@ -129,20 +133,33 @@ export function ChristmasFamilyPackDetail({
     return tf('nameBaby');
   }
 
-  function validateNames(): boolean {
+  function firstMissingNameField(): ChristmasFamilyNameFieldKey | null {
     for (const key of pack!.nameFields) {
       if (!names[key]?.trim()) {
         setNameError(tf('nameRequired', { field: labelForField(key) }));
-        return false;
+        return key;
       }
     }
     setNameError(null);
-    return true;
+    return null;
+  }
+
+  function scrollToNameField(key: ChristmasFamilyNameFieldKey) {
+    const input = nameFieldRefs.current[key];
+    const target = input ?? namesSectionRef.current;
+    target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    window.requestAnimationFrame(() => {
+      input?.focus({ preventScroll: true });
+    });
   }
 
   async function handleAddPack() {
     if (!pack) return;
-    if (!validateNames()) return;
+    const missingName = firstMissingNameField();
+    if (missingName) {
+      scrollToNameField(missingName);
+      return;
+    }
 
     setOrdering(true);
     try {
@@ -213,7 +230,10 @@ export function ChristmasFamilyPackDetail({
             </div>
 
             {pack.nameFields.length > 0 ? (
-              <div className="space-y-3 rounded-xl border border-ink-200 bg-ink-50/50 p-4">
+              <div
+                ref={namesSectionRef}
+                className="space-y-3 rounded-xl border border-ink-200 bg-ink-50/50 p-4 scroll-mt-24"
+              >
                 <p className="text-sm font-semibold text-ink-800">{tf('namesHeading')}</p>
                 <p className="text-xs text-ink-500">{tf('namesHint')}</p>
                 {pack.nameFields.map((key) => (
@@ -222,13 +242,18 @@ export function ChristmasFamilyPackDetail({
                       {labelForField(key)}
                     </label>
                     <input
+                      ref={(el) => {
+                        nameFieldRefs.current[key] = el;
+                      }}
                       type="text"
                       value={names[key]}
-                      onChange={(e) =>
-                        setNames((prev) => ({ ...prev, [key]: e.target.value }))
-                      }
+                      onChange={(e) => {
+                        setNames((prev) => ({ ...prev, [key]: e.target.value }));
+                        if (nameError) setNameError(null);
+                      }}
                       className="w-full rounded-lg border border-ink-200 px-3 py-2 text-sm"
                       autoComplete="name"
+                      aria-invalid={Boolean(nameError && !names[key]?.trim())}
                     />
                   </div>
                 ))}
@@ -285,7 +310,7 @@ export function ChristmasFamilyPackDetail({
                         className="w-full rounded-xl border border-ink-100 bg-ink-50/50 shadow-none"
                       />
                     </div>
-                    {product.sizes && member.role === 'baby' ? (
+                    {product.sizes && product.sizes.length > 0 ? (
                       <div>
                         <label className="mb-2 block text-sm font-medium text-ink-700">
                           {t('customizer.selectSize')}
