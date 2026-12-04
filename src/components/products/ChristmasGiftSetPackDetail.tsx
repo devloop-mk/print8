@@ -205,21 +205,33 @@ export function ChristmasGiftSetPackDetail({
                 {pack.members.map((member, index) => {
                   const label =
                     locale === 'mk' ? member.labelMk : member.labelEn;
+                  const product = memberProducts[index];
+                  const design = designs[index];
                   const isFixed = !memberChoiceFlags[index];
+                  const applicable = getDesignApplicableColors(
+                    design,
+                    product,
+                  );
+                  const hasColorChoice = applicable.length > 1;
+                  const hasSizeChoice =
+                    member.role === 'bodysuit' &&
+                    Boolean(product.sizes && product.sizes.length > 1);
+                  const memberDetail = isFixed
+                    ? tg('fixedMemberDesignFromCover')
+                    : hasSizeChoice && hasColorChoice
+                      ? tg('configurableMemberSizeAndColor')
+                      : hasSizeChoice
+                        ? tg('configurableMemberSize')
+                        : hasColorChoice
+                          ? tg('configurableMemberColor')
+                          : tg('configurableMemberSize');
                   return (
                     <li key={member.role}>
                       <span className="font-semibold tabular-nums text-ink-800">
                         1×
                       </span>{' '}
-                      <span className="font-medium text-ink-800">{label}</span>
-                      {isFixed ? (
-                        <>
-                          {' '}
-                          <span className="text-ink-500">
-                            — {tg('fixedMemberDesignFromCover')}
-                          </span>
-                        </>
-                      ) : null}
+                      <span className="font-medium text-ink-800">{label}</span>{' '}
+                      <span className="text-ink-500">— {memberDetail}</span>
                     </li>
                   );
                 })}

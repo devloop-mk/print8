@@ -3073,6 +3073,9 @@
       "adding": "Се додава…",
       "previewNote": "Подолу избирате големина и боја само каде постои избор.",
       "fixedMemberDesignFromCover": "дизајн и боја како на сликата",
+      "configurableMemberSize": "дизајн од сетот — подолу изберете големина",
+      "configurableMemberSizeAndColor": "дизајн од сетот — подолу изберете големина и боја",
+      "configurableMemberColor": "дизајн од сетот — подолу изберете боја",
       "metaDescription": "Божиќен подарочен сет — {name}."
     },
     "couplePacks": {

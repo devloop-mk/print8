@@ -3075,6 +3075,9 @@
       "adding": "Adding…",
       "previewNote": "Below, choose size and color only where options are available.",
       "fixedMemberDesignFromCover": "design and color as on the image",
+      "configurableMemberSize": "design from the set — choose size below",
+      "configurableMemberSizeAndColor": "design from the set — choose size and color below",
+      "configurableMemberColor": "design from the set — choose color below",
       "metaDescription": "Christmas gift set — {name}."
     },
     "couplePacks": {
