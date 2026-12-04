@@ -7,6 +7,7 @@ import type { Locale } from '@/i18n/routing';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,10 +53,12 @@ export default async function ChristmasFamilyPackPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <ChristmasFamilyPackDetail
-        packId={packId}
-        initialDesigns={resolved.designs}
-      />
+      <Suspense fallback={<p className="text-ink-500">…</p>}>
+        <ChristmasFamilyPackDetail
+          packId={packId}
+          initialDesigns={resolved.designs}
+        />
+      </Suspense>
     </div>
   );
 }

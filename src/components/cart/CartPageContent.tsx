@@ -54,6 +54,15 @@ import {
   isChristmasGiftSetCartItem,
 } from "@/lib/products/christmas-gift-set-cart";
 import { ChristmasGiftSetCartDetails } from "@/components/cart/ChristmasGiftSetCartDetails";
+import {
+  buildChristmasFamilyCartItemUpdateForMemberSize,
+  buildChristmasFamilyPackEditUrl,
+  getChristmasFamilyCartPreviewImages,
+  getChristmasFamilyStateFromCartItem,
+  isChristmasFamilyPackCartItem,
+} from "@/lib/products/christmas-family-cart";
+import { ChristmasFamilyCartDetails } from "@/components/cart/ChristmasFamilyCartDetails";
+import type { ChristmasFamilyMemberRole } from "@/lib/data/christmas-family-pack";
 import { buildDesignEditUrl } from "@/lib/cart/design-cart";
 import { CartDrinkwarePreview } from "@/components/cart/CartDrinkwarePreview";
 import { CartDeliveryNotice } from "@/components/cart/CartDeliveryNotice";
@@ -157,6 +166,21 @@ export function CartPageContent() {
 
 
 
+  function handleFamilyPackMemberSizeChange(
+    itemId: string,
+    role: ChristmasFamilyMemberRole,
+    newSize: string,
+  ) {
+    const item = items.find((i) => i.id === itemId);
+    if (!item) return;
+    const patch = buildChristmasFamilyCartItemUpdateForMemberSize(
+      item,
+      role,
+      newSize,
+    );
+    if (patch) updateItem(itemId, patch);
+  }
+
   function handleGiftSetBodysuitSizeChange(itemId: string, newSize: string) {
     const item = items.find((i) => i.id === itemId);
     if (!item) return;
@@ -214,13 +238,17 @@ export function CartPageContent() {
           {items.map((item) => {
 
             const isGiftSetPack = isChristmasGiftSetCartItem(item);
+            const isFamilyPack = isChristmasFamilyPackCartItem(item);
             const isBrandingPack = isBrandingPackCartItem(item);
-            const isAggregatedPack = isBrandingPack || isGiftSetPack;
+            const isAggregatedPack =
+              isBrandingPack || isGiftSetPack || isFamilyPack;
 
             const previewImages = isBrandingPack
               ? getBrandingPackCartPreviewImages(item)
               : isGiftSetPack
                 ? getChristmasGiftSetCartPreviewImages(item, locale)
+                : isFamilyPack
+                  ? getChristmasFamilyCartPreviewImages(item, locale)
               : getCartItemPreviewImages(item, {
               front: tc('front'),
               back: tc('back'),
@@ -246,11 +274,19 @@ export function CartPageContent() {
             const giftSetState = isGiftSetPack
               ? getChristmasGiftSetStateFromCartItem(item)
               : null;
+            const familyPackState = isFamilyPack
+              ? getChristmasFamilyStateFromCartItem(item)
+              : null;
 
             const editUrl = isBrandingPack
               ? buildBrandingPackEditUrl(item.id)
               : isGiftSetPack && giftSetState
                 ? buildChristmasGiftSetPackEditUrl(giftSetState.packId)
+                : isFamilyPack && familyPackState
+                  ? buildChristmasFamilyPackEditUrl(
+                      familyPackState.packId,
+                      item.id,
+                    )
               : item.type === "design"
                 ? buildDesignEditUrl(item)
                 : buildCustomizerEditUrl(item);
@@ -459,6 +495,18 @@ export function CartPageContent() {
                           }
                         />
                       ) : null}
+                      {isFamilyPack ? (
+                        <ChristmasFamilyCartDetails
+                          item={item}
+                          onMemberSizeChange={(role, nextSize) =>
+                            handleFamilyPackMemberSizeChange(
+                              item.id,
+                              role,
+                              nextSize,
+                            )
+                          }
+                        />
+                      ) : null}
 
                     </div>
 
@@ -538,7 +586,9 @@ export function CartPageContent() {
                             ? t("customizeBrandingPack")
                             : isGiftSetPack
                               ? t("customizeGiftSet")
-                              : t("editDesign")}
+                              : isFamilyPack
+                                ? t("customizeFamilyPack")
+                                : t("editDesign")}
 
                         </Button>
 

@@ -3061,6 +3061,7 @@
       "nameRequired": "Please enter {field}.",
       "memberColor": "Product color",
       "addPack": "Add family pack",
+      "updatePack": "Save changes to cart",
       "adding": "Adding…",
       "previewNote": "Pick a color under each piece — the preview updates right away. The large image on the left shows the full set.",
       "metaDescription": "Christmas family pack — {name}."
@@ -3639,6 +3640,15 @@
     "editDesign": "Edit design",
     "customizeBrandingPack": "Customize pack",
     "customizeGiftSet": "Change set options",
+    "customizeFamilyPack": "Change pack options",
+    "christmasFamily": {
+      "color": "Color",
+      "size": "Size",
+      "changeSize": "Change size — {product}",
+      "nameDad": "Name (dad)",
+      "nameMom": "Name (mom)",
+      "nameBaby": "Name (baby)"
+    },
     "christmasGiftSet": {
       "color": "Color",
       "size": "Size",

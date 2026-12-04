@@ -63,19 +63,22 @@ function allocatePackUnitPrices(
 export function getChristmasFamilyPackListPrice(
   pack: ChristmasFamilyPackTemplate,
   designs: ProductDesignTemplate[],
+  memberSizes?: [string, string, string],
 ): number {
   return pack.members.reduce((sum, member, index) => {
     const product = memberProduct(member);
     const design = designs[index];
-    return sum + getPremadeDesignUnitPrice(product, design);
+    const size = memberSizes?.[index];
+    return sum + getPremadeDesignUnitPrice(product, design, size);
   }, 0);
 }
 
 export function getChristmasFamilyPackPrice(
   pack: ChristmasFamilyPackTemplate,
   designs: ProductDesignTemplate[],
+  memberSizes?: [string, string, string],
 ): number {
-  const list = getChristmasFamilyPackListPrice(pack, designs);
+  const list = getChristmasFamilyPackListPrice(pack, designs, memberSizes);
   return computeChristmasFamilyPackTotal(list, pack.discountPercent);
 }
 

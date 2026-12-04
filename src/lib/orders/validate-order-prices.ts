@@ -25,6 +25,10 @@ import {
   calculateChristmasGiftSetCartTotal,
   parseChristmasGiftSetCartState,
 } from '@/lib/products/christmas-gift-set-cart-state';
+import {
+  calculateChristmasFamilyCartTotal,
+  parseChristmasFamilyCartState,
+} from '@/lib/products/christmas-family-cart-state';
 import type { CheckoutInput } from '@/lib/validations/order';
 import {
   getCustomDesignUnitPrice,
@@ -163,6 +167,14 @@ function getProductUnitPrice(
     const state = parseChristmasGiftSetCartState(raw);
     if (!state) return null;
     return calculateChristmasGiftSetCartTotal(state);
+  }
+
+  if (metadata.isChristmasFamilyPack === true) {
+    const raw = metadata.familyPackData;
+    if (typeof raw !== 'string') return null;
+    const state = parseChristmasFamilyCartState(raw);
+    if (!state) return null;
+    return calculateChristmasFamilyCartTotal(state);
   }
 
   const productId =

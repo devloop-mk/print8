@@ -16,6 +16,7 @@ export function getOrderMetadataStringMaxLength(key: string): number {
     ESSENTIAL_LARGE_METADATA_KEYS.has(key) ||
     key === "brandingPackData" ||
     key === "giftSetPackData" ||
+    key === "familyPackData" ||
     key.endsWith("OverlaySvg")
   ) {
     return ORDER_METADATA_LARGE_STRING_MAX;

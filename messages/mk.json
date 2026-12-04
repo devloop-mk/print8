@@ -3059,6 +3059,7 @@
       "nameRequired": "Внесете {field}.",
       "memberColor": "Боја на производот",
       "addPack": "Додади семеен пакет",
+      "updatePack": "Зачувај промени во кошничка",
       "adding": "Се додава…",
       "previewNote": "Под секој парче изберете боја — прегледот се ажурира веднаш. Лево е композицијата на целиот сет.",
       "metaDescription": "Семеен божиќен пакет — {name}."
@@ -3635,6 +3636,15 @@
     "editDesign": "Уреди дизајн",
     "customizeBrandingPack": "Прилагоди пакет",
     "customizeGiftSet": "Промени сет",
+    "customizeFamilyPack": "Промени пакет",
+    "christmasFamily": {
+      "color": "Боја",
+      "size": "Големина",
+      "changeSize": "Промени големина — {product}",
+      "nameDad": "Име (татко)",
+      "nameMom": "Име (мајка)",
+      "nameBaby": "Име (бебе)"
+    },
     "christmasGiftSet": {
       "color": "Боја",
       "size": "Големина",

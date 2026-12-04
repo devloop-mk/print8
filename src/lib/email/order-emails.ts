@@ -25,6 +25,7 @@ import { attachHostedPreviewUrls } from "@/lib/email/attach-hosted-preview-urls"
 import type { OrderPreviewEmbed } from "@/lib/email/order-email-types";
 import { getSiteUrl, localePath } from "@/lib/seo/site";
 import { parseChristmasGiftSetCartState } from "@/lib/products/christmas-gift-set-cart-state";
+import { parseChristmasFamilyCartState } from "@/lib/products/christmas-family-cart-state";
 import {
   EMAIL_BRAND,
   escapeHtml,
@@ -210,7 +211,58 @@ function buildProductDesignDetailsInnerHtml(
     rows.push(detailRow(sideLabel, parts.join("<br/>")));
   }
 
-  if (typeof meta.familyPackId === "string" && meta.familyPackId) {
+  if (meta.isChristmasFamilyPack === true) {
+    const raw = meta.familyPackData;
+    const state =
+      typeof raw === "string" ? parseChristmasFamilyCartState(raw) : null;
+    if (state) {
+      const title = isMk ? state.titleMk : state.titleEn;
+      rows.unshift(
+        detailRow(
+          isMk ? "Семеен пакет" : "Family pack",
+          escapeHtml(title),
+        ),
+      );
+      if (state.names.dadName) {
+        rows.push(
+          detailRow(
+            isMk ? "Име (татко)" : "Name (dad)",
+            escapeHtml(state.names.dadName),
+          ),
+        );
+      }
+      if (state.names.momName) {
+        rows.push(
+          detailRow(
+            isMk ? "Име (мајка)" : "Name (mom)",
+            escapeHtml(state.names.momName),
+          ),
+        );
+      }
+      if (state.names.babyName) {
+        rows.push(
+          detailRow(
+            isMk ? "Име (бебе)" : "Name (baby)",
+            escapeHtml(state.names.babyName),
+          ),
+        );
+      }
+      for (const member of state.members) {
+        const label = isMk ? member.labelMk : member.labelEn;
+        const parts = [escapeHtml(label)];
+        if (member.size) {
+          parts.push(
+            isMk
+              ? `гол. ${escapeHtml(member.size)}`
+              : `size ${escapeHtml(member.size)}`,
+          );
+        }
+        rows.push(
+          detailRow(isMk ? "Вклучено" : "Included", parts.join(" · ")),
+        );
+      }
+    }
+  } else if (typeof meta.familyPackId === "string" && meta.familyPackId) {
     rows.unshift(
       detailRow(
         isMk ? "Семеен пакет" : "Family pack",
@@ -253,7 +305,11 @@ function buildProductDesignDetailsInnerHtml(
       ),
     );
   }
-  if (typeof meta.familyPackNameDad === "string" && meta.familyPackNameDad) {
+  if (
+    meta.isChristmasFamilyPack !== true &&
+    typeof meta.familyPackNameDad === "string" &&
+    meta.familyPackNameDad
+  ) {
     rows.unshift(
       detailRow(
         isMk ? "Име (татко)" : "Name (dad)",
@@ -261,7 +317,11 @@ function buildProductDesignDetailsInnerHtml(
       ),
     );
   }
-  if (typeof meta.familyPackNameMom === "string" && meta.familyPackNameMom) {
+  if (
+    meta.isChristmasFamilyPack !== true &&
+    typeof meta.familyPackNameMom === "string" &&
+    meta.familyPackNameMom
+  ) {
     rows.unshift(
       detailRow(
         isMk ? "Име (мајка)" : "Name (mom)",
@@ -269,7 +329,11 @@ function buildProductDesignDetailsInnerHtml(
       ),
     );
   }
-  if (typeof meta.familyPackNameBaby === "string" && meta.familyPackNameBaby) {
+  if (
+    meta.isChristmasFamilyPack !== true &&
+    typeof meta.familyPackNameBaby === "string" &&
+    meta.familyPackNameBaby
+  ) {
     rows.unshift(
       detailRow(
         isMk ? "Име (бебе)" : "Name (baby)",

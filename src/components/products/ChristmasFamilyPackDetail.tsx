@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
 import { Users, ShoppingCart } from 'lucide-react';
 import { getChristmasFamilyPackTemplate } from '@/lib/data/christmas-family-pack';
@@ -12,7 +13,11 @@ import {
   resolveDesignPreviewColor,
 } from '@/lib/products/design-applicable-colors';
 import {
-  buildChristmasFamilyPackCartItems,
+  buildChristmasFamilyPackCartPayload,
+  christmasFamilyCartStateToForm,
+  getChristmasFamilyStateFromCartItem,
+} from '@/lib/products/christmas-family-cart';
+import {
   getChristmasFamilyPackListPrice,
   getChristmasFamilyPackPrice,
 } from '@/lib/products/christmas-family-pack-order';
@@ -45,7 +50,10 @@ export function ChristmasFamilyPackDetail({
   const tf = useTranslations('products.christmasFamilyPacks');
   const locale = useLocale();
   const router = useRouter();
-  const { addItem } = useCart();
+  const searchParams = useSearchParams();
+  const editCartItemId = searchParams.get('edit');
+  const { addItem, updateItem, items: cartItems, hydrated: cartHydrated } =
+    useCart();
 
   const pack = getChristmasFamilyPackTemplate(packId);
   const previewRefs = [
@@ -109,6 +117,24 @@ export function ChristmasFamilyPackDetail({
   });
   const [nameError, setNameError] = useState<string | null>(null);
   const [ordering, setOrdering] = useState(false);
+  const [cartFormHydrated, setCartFormHydrated] = useState(false);
+
+  useEffect(() => {
+    if (!cartHydrated || cartFormHydrated || !editCartItemId || !pack) return;
+
+    const item = cartItems.find((cartItem) => cartItem.id === editCartItemId);
+    const state = item ? getChristmasFamilyStateFromCartItem(item) : null;
+    if (!state || state.packId !== pack.id) {
+      setCartFormHydrated(true);
+      return;
+    }
+
+    const form = christmasFamilyCartStateToForm(state);
+    setColors(form.colors);
+    setSizes(form.sizes);
+    setNames(form.names);
+    setCartFormHydrated(true);
+  }, [cartHydrated, cartFormHydrated, cartItems, editCartItemId, pack]);
 
   if (!pack || !memberProducts || !design0 || !design1 || !design2) {
     return <p>{t('detail.notFound')}</p>;
@@ -170,7 +196,7 @@ export function ChristmasFamilyPackDetail({
         if (node) captured[i] = await capturePreviewElement(node);
       }
 
-      const items = buildChristmasFamilyPackCartItems({
+      const cartItem = buildChristmasFamilyPackCartPayload({
         pack,
         designs,
         memberColors: previewColors,
@@ -180,7 +206,11 @@ export function ChristmasFamilyPackDetail({
         capturedPreviews: captured,
       });
 
-      for (const item of items) addItem(item);
+      if (editCartItemId) {
+        updateItem(editCartItemId, cartItem);
+      } else {
+        addItem(cartItem);
+      }
       router.push('/cart');
     } finally {
       setOrdering(false);
@@ -352,7 +382,11 @@ export function ChristmasFamilyPackDetail({
               onClick={() => void handleAddPack()}
             >
               <ShoppingCart className="h-5 w-5" />
-              {ordering ? tf('adding') : tf('addPack')}
+              {ordering
+                ? tf('adding')
+                : editCartItemId
+                  ? tf('updatePack')
+                  : tf('addPack')}
             </Button>
           </div>
         </Reveal>
