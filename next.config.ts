@@ -61,6 +61,9 @@ const nextConfig: NextConfig = {
     // Next 16 defaults to qualities: [75]. Any other `q` on /_next/image 400s
     // (catalog overlays were using q=70 and every design card broke in production).
     qualities: [75],
+    // Keep resized catalog variants on disk for 31 days. The default (4 hours)
+    // makes Railway re-run sharp on the same mockups and the native memory stays high.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
     remotePatterns: getAssetRemotePatterns(),
     // Mockup URLs use ?v=N cache-bust; Next requires an explicit localPatterns entry
     // when src includes a query string (otherwise next/image throws).
@@ -82,6 +85,10 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ['lucide-react'],
+    // One libvips thread. Catalog pages request many mockup sizes; parallel
+    // encodes stack native allocations in the same Railway process.
+    imgOptConcurrency: 1,
+    imgOptSequentialRead: true,
     // Print PNG checkout uploads (up to 25MB) pass through proxy.ts — default 10MB truncates the body.
     proxyClientMaxBodySize: '28mb',
     serverActions: {
