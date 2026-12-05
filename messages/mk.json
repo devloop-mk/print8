@@ -2918,6 +2918,9 @@
     "designs": {
       "mugDesign1": "Дизајн за шолја 1",
       "mugCoffeeBear": "Започни го денот со кафе",
+      "photoStoneHappyNewYearFamily": "Среќна Нова година 2027 — семејство",
+      "photoStoneMirBozji": "Мир Божји, Христос се роди",
+      "photoStoneHappyNewYearFireplace": "Среќна Нова година 2027 — камин",
       "mugQualityOrganic": "Quality organic food",
       "mugPortraitRed": "Колор портрет",
       "mugInsideDaddy": "Најдобриот татко",
@@ -3011,6 +3014,7 @@
       "backToType": "Назад кон {type}",
       "addToCart": "Додади во кошничка",
       "customizeButton": "Прилагоди дизајн",
+      "createOwnDesign": "Креирај сопствен дизајн",
       "sideSwitcherLabel": "Преглед на страна",
       "productSpecs": "Детали за производот",
       "material": "Материјал",
@@ -3107,6 +3111,7 @@
       "textDesigns": "Текстуални дизајни",
       "textDesignsHint": "Македонски фрази со место за ваша слика — уредете го текстот и поставете фотографија.",
       "customizeDesign": "Прилагоди го дизајнот",
+      "createOwnDesign": "Креирај сопствен дизајн",
       "customizeWithPhoto": "Додај ја твојата слика",
       "orderWithDesign": "Нарачај со овој дизајн",
       "backToProduct": "Назад кон производот",
@@ -3120,6 +3125,7 @@
       "magnetUploadCta": "Постави слика и нарачај",
       "uploadDescription": "Поставете ја вашата фотографија — ќе ја испечатиме на овој производ. Можете да ја исечете сликата пред нарачка.",
       "uploadCta": "Постави слика и нарачај",
+      "viewReadyDesigns": "Види готови дизајни",
       "productDescriptions": {
         "hoodieFleece": "Трокончан чешлан футер, 320 г/m². Печатот е вклучен во цената."
       },

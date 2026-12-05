@@ -1,0 +1,47 @@
+import type { ProductDesignTemplate } from '@/lib/data/catalog';
+
+/** Ready-made 15×20 cm photo-stone prints. */
+export const photoStonePackTemplates: ProductDesignTemplate[] = [
+  {
+    id: 'photo-stone-happy-new-year-family',
+    kind: 'image',
+    category: 'image-designs',
+    productTypes: ['photo-stone'],
+    productIds: ['photo-stone-15x20'],
+    nameKey: 'photoStoneHappyNewYearFamily',
+    titleMk: 'Среќна Нова година 2027 — семејство',
+    titleEn: 'Happy New Year 2027 — family',
+    image: '/photo-stones/happy-new-year-family.jpg',
+    defaultSide: 'front',
+    collection: 'new-year-2027',
+    catalogAddedAt: '2026-12-05T00:00:00.000Z',
+  },
+  {
+    id: 'photo-stone-mir-bozji',
+    kind: 'image',
+    category: 'image-designs',
+    productTypes: ['photo-stone'],
+    productIds: ['photo-stone-15x20'],
+    nameKey: 'photoStoneMirBozji',
+    titleMk: 'Мир Божји, Христос се роди',
+    titleEn: 'Peace of God, Christ is born',
+    image: '/photo-stones/mir-bozji.jpg',
+    defaultSide: 'front',
+    collection: 'new-year-2027',
+    catalogAddedAt: '2026-12-05T00:00:00.000Z',
+  },
+  {
+    id: 'photo-stone-happy-new-year-fireplace',
+    kind: 'image',
+    category: 'image-designs',
+    productTypes: ['photo-stone'],
+    productIds: ['photo-stone-15x20'],
+    nameKey: 'photoStoneHappyNewYearFireplace',
+    titleMk: 'Среќна Нова година 2027 — камин',
+    titleEn: 'Happy New Year 2027 — fireplace',
+    image: '/photo-stones/happy-new-year-fireplace.jpg',
+    defaultSide: 'front',
+    collection: 'new-year-2027',
+    catalogAddedAt: '2026-12-05T00:00:00.000Z',
+  },
+];

@@ -41,6 +41,7 @@ import {
 import { sideDesignFromOverlayTemplate } from '@/lib/products/design-state';
 import { getProductCatalogLabel } from '@/lib/cart/product-cart';
 import { buildCustomizerUrl, buildDesignDetailUrl } from '@/lib/products/paths';
+import { isUploadOnlyProduct } from '@/lib/products/upload-only-products';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { useCart } from '@/components/cart/CartProvider';
@@ -163,6 +164,20 @@ export function ProductDesignCatalogCard({
   async function handleOrder() {
     setOrdering(true);
     try {
+      if (isImageDesignTemplate(design) && design.image) {
+        addItem(
+          buildPremadeDesignCartPayload({
+            product,
+            design,
+            color: previewColor,
+            name: `${getProductCatalogLabel(product, tp(product.type), ti)} — ${displayName}`,
+            price: product.basePrice,
+          }),
+        );
+        router.push('/cart');
+        return;
+      }
+
       let capturedPreview: string | undefined;
       let capturedSidePreviews:
         | { leftDesignPreview: string; rightDesignPreview: string }
@@ -235,12 +250,20 @@ export function ProductDesignCatalogCard({
     }
   }
 
+  const isStaticUploadDesign =
+    isUploadOnlyProduct(product) && isImageDesignTemplate(design);
+
   const customizeHref = buildCustomizerUrl(product.id, product.type, {
-    design: design.id,
+    ...(isStaticUploadDesign ? {} : { design: design.id }),
     color: previewColor,
     ...(product.fit ? { fit: product.fit } : {}),
     returnTo,
   });
+  const secondaryLabel = isStaticUploadDesign
+    ? td('createOwnDesign')
+    : isTextDesignTemplate(design)
+      ? td('customizeWithPhoto')
+      : td('customizeDesign');
   const detailHref = buildDesignDetailUrl(design.id, {
     type: product.type,
     ...(product.fit ? { fit: product.fit } : {}),
@@ -436,9 +459,7 @@ export function ProductDesignCatalogCard({
                     orderButtonClassName,
                   )}
                 >
-                  {isTextDesignTemplate(design)
-                    ? td('customizeWithPhoto')
-                    : td('customizeDesign')}
+                  {secondaryLabel}
                 </Button>
               </Link>
             )}
@@ -449,9 +470,7 @@ export function ProductDesignCatalogCard({
                 prefetch={false}
                 className="block text-center text-sm font-medium text-ink-600 transition-colors hover:text-brand-700"
               >
-                {isTextDesignTemplate(design)
-                  ? td('customizeWithPhoto')
-                  : td('customizeDesign')}
+                {secondaryLabel}
               </Link>
             ) : null}
           </div>

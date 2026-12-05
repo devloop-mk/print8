@@ -30,6 +30,7 @@ import {
   type GarmentFit,
 } from '@/lib/products/garment-fit';
 import { inferProductIdFromReturnTo } from '@/lib/products/paths';
+import { isUploadOnlyProduct } from '@/lib/products/upload-only-products';
 import {
   buildPremadeDesignCartPayload,
   getPremadeDesignUnitPrice,
@@ -62,7 +63,7 @@ import {
 import { useCart } from '@/components/cart/CartProvider';
 import { Reveal } from '@/components/motion/Reveal';
 import { getProductCatalogLabel } from '@/lib/cart/product-cart';
-import { Heart, Leaf, Palette, ShoppingCart, Sparkles } from 'lucide-react';
+import { Heart, Leaf, Palette, ShoppingCart, Sparkles, Upload } from 'lucide-react';
 
 export function ProductDesignDetail({
   designId,
@@ -279,13 +280,21 @@ export function ProductDesignDetail({
 
   const returnTo = sanitizeReturnTo(searchParams.get('returnTo'));
 
+  const isStaticUploadDesign =
+    isUploadOnlyProduct(product) && isImageDesignTemplate(design);
+
   const customizeHref = buildCustomizerUrl(product.id, product.type, {
-    design: design.id,
+    ...(isStaticUploadDesign ? {} : { design: design.id }),
     color: previewColor,
     size: size || undefined,
     ...(applicableFits.length > 0 ? { fit: garmentFit } : {}),
     ...(returnTo ? { returnTo } : {}),
   });
+  const secondaryLabel = isStaticUploadDesign
+    ? tdp('createOwnDesign')
+    : isTextDesignTemplate(design)
+      ? td('customizeWithPhoto')
+      : tdp('customizeButton');
 
   async function handleAddToCart() {
     if (!product) return;
@@ -503,10 +512,12 @@ export function ProductDesignDetail({
                   variant={canQuickOrder ? 'outline' : 'primary'}
                   className="w-full normal-case tracking-normal"
                 >
-                  <Palette className="mr-2 h-4 w-4" />
-                  {isTextDesignTemplate(design)
-                    ? td('customizeWithPhoto')
-                    : tdp('customizeButton')}
+                  {isStaticUploadDesign ? (
+                    <Upload className="mr-2 h-4 w-4" />
+                  ) : (
+                    <Palette className="mr-2 h-4 w-4" />
+                  )}
+                  {secondaryLabel}
                 </Button>
               </Link>
             </div>
@@ -581,8 +592,12 @@ export function ProductDesignDetail({
               variant={canQuickOrder ? 'outline' : 'primary'}
               className="w-full normal-case tracking-normal"
             >
-              <Sparkles className="mr-1.5 h-4 w-4" />
-              {tdp('customizeButton')}
+              {isStaticUploadDesign ? (
+                <Upload className="mr-1.5 h-4 w-4" />
+              ) : (
+                <Sparkles className="mr-1.5 h-4 w-4" />
+              )}
+              {secondaryLabel}
             </Button>
           </Link>
         </div>

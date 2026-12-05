@@ -1,6 +1,7 @@
 ﻿import { transparentMugsPackTemplates } from '@/lib/data/transparent-mugs-pack';
 import { drinkwarePackTemplates } from '@/lib/data/drinkware-pack';
 import { babyPackTemplates } from '@/lib/data/baby-pack';
+import { photoStonePackTemplates } from '@/lib/data/photo-stone-pack';
 import { christmasBabyPackTemplates } from '@/lib/data/christmas-baby-pack';
 import { christmasGiftPackTemplates } from '@/lib/data/christmas-gift-pack';
 import { christmasFamilyDesignTemplates } from '@/lib/data/christmas-family-designs';
@@ -1277,6 +1278,7 @@ export const productDesignTemplates: ProductDesignTemplate[] = [
   ...bagPackTemplates,
   ...poloPackTemplates,
   ...babyPackTemplates,
+  ...photoStonePackTemplates,
   ...christmasBabyPackTemplates,
   ...christmasGiftPackTemplates,
   ...christmasFamilyDesignTemplates,

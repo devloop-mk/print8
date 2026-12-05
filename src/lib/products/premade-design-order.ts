@@ -23,6 +23,7 @@ import {
 } from '@/lib/products/photo-layers';
 import { writeTextMetadata } from '@/lib/products/text-layers';
 import { writePremadeArtworkSourceMetadata } from '@/lib/products/premade-artwork-source';
+import { resolveAssetUrl } from '@/lib/storage/asset-url';
 import { resolveOverlayPlacementForSide } from '@/lib/products/design-overlay';
 import { getBagUnitPrice, isBagProduct } from '@/lib/products/bag-print-pricing';
 import {
@@ -332,7 +333,10 @@ export function buildPremadeDesignCartPayload({
   }
 
   const preview =
-    capturedPreview ?? getPremadeDesignOrderPreview(product, design, color);
+    isImageDesignTemplate(design) && design.image
+      ? resolveAssetUrl(design.image)
+      : (capturedPreview ??
+        getPremadeDesignOrderPreview(product, design, color));
   const previewField = sidePreviewFieldForSide(activeSide);
   const backPreview =
     sides.includes('back') && activeSide !== 'back'

@@ -130,6 +130,14 @@ export function getCartItemPreviewImages(
   const product = getCartItemProduct(item);
 
   if (product && isUploadOnlyProduct(product)) {
+    if (
+      item.metadata?.designKind === 'image' &&
+      typeof item.designPreview === 'string' &&
+      item.designPreview
+    ) {
+      return [{ src: item.designPreview, label: labels.product }];
+    }
+
     const color = getCartItemColor(item) ?? product.colors?.[0] ?? '#ffffff';
     const mockup =
       product.type === 'magnet'

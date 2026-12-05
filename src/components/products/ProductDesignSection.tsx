@@ -11,7 +11,8 @@ import {
   type Product,
   type ProductDesignTemplate,
 } from '@/lib/data/catalog';
-import { buildDesignDetailUrl } from '@/lib/products/paths';
+import { buildCustomizerUrl, buildDesignDetailUrl } from '@/lib/products/paths';
+import { isUploadOnlyProduct } from '@/lib/products/upload-only-products';
 import { resolveAssetUrl } from '@/lib/storage/asset-url';
 import {
   getDesignApplicableColors,
@@ -176,11 +177,26 @@ function DesignCard({
     return qs ? `${pathname}?${qs}` : pathname;
   }, [pathname, searchParams]);
 
+  const isStaticUploadDesign =
+    isUploadOnlyProduct(product) && isImageDesignTemplate(design);
+
   const designDetailHref = buildDesignDetailUrl(design.id, {
     type: product.type,
     ...(product.fit ? { fit: product.fit } : {}),
     returnTo,
   });
+  const secondaryHref = isStaticUploadDesign
+    ? buildCustomizerUrl(product.id, product.type, {
+        color: previewColor,
+        ...(product.fit ? { fit: product.fit } : {}),
+        returnTo,
+      })
+    : designDetailHref;
+  const secondaryLabel = isStaticUploadDesign
+    ? td('createOwnDesign')
+    : isTextDesignTemplate(design)
+      ? td('customizeWithPhoto')
+      : td('customizeDesign');
 
   return (
     <Card
@@ -241,25 +257,21 @@ function DesignCard({
                 displayName={displayName}
               />
             ) : (
-              <Link href={designDetailHref}>
+              <Link href={secondaryHref}>
                 <Button
                   size="sm"
                   className="w-full normal-case tracking-normal shadow-none hover:translate-y-0 active:translate-y-0 active:shadow-none"
                 >
-                  {isTextDesignTemplate(design)
-                    ? td('customizeWithPhoto')
-                    : td('customizeDesign')}
+                  {secondaryLabel}
                 </Button>
               </Link>
             )}
             {canQuickOrder ? (
               <Link
-                href={designDetailHref}
+                href={secondaryHref}
                 className="block text-center text-sm font-medium text-ink-600 transition-colors hover:text-brand-700"
               >
-                {isTextDesignTemplate(design)
-                  ? td('customizeWithPhoto')
-                  : td('customizeDesign')}
+                {secondaryLabel}
               </Link>
             ) : null}
           </div>

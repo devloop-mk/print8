@@ -12,6 +12,7 @@ import { useCart } from "@/components/cart/CartProvider";
 
 import { formatPrice, cn } from "@/lib/utils";
 import { isHoodieProduct } from "@/lib/products/hoodie-catalog";
+import { isUploadOnlyProduct } from "@/lib/products/upload-only-products";
 import { getHoodieUnitPrice } from "@/lib/products/hoodie-pricing";
 import { isTshirtPrintPackage } from "@/lib/products/tshirt-print-pricing";
 import { getColorSwatchDisplayHex } from "@/lib/products/product-color-labels";
@@ -291,7 +292,15 @@ export function CartPageContent() {
                 ? buildDesignEditUrl(item)
                 : buildCustomizerEditUrl(item);
 
-            const showEdit = isAggregatedPack
+            const isStaticPremadeUpload =
+              Boolean(product) &&
+              isUploadOnlyProduct(product!) &&
+              item.metadata?.designKind === "image" &&
+              typeof item.metadata?.designTemplateId === "string";
+
+            const showEdit = isStaticPremadeUpload
+              ? false
+              : isAggregatedPack
               ? true
               : item.type === "design"
                 ? Boolean(editUrl)

@@ -21,7 +21,7 @@ export const PRODUCT_DESIGNS_CACHE_TAG = 'product-designs';
 const getCachedManagedProductDesignRecords = unstable_cache(
   async (): Promise<ManagedProductDesignRecord[]> =>
     managedProductDesignsDb.list(),
-  ['managed-product-design-records', 'polo-overlay-2026-09-23'],
+  ['managed-product-design-records', 'photo-stone-2026-12-05'],
   {
     revalidate: 1800,
     tags: [PRODUCT_DESIGNS_CACHE_TAG],

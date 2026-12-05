@@ -111,6 +111,14 @@ const categoryTiles: CategoryTile[] = [
     image: '/magnets/magnet-ceramic-heart.jpg',
   },
   {
+    id: 'photo-stone',
+    kind: 'type',
+    type: 'photo-stone',
+    image: '/supplier/koni/SBBH03.jpg',
+    hoverImage: '/photo-stones/happy-new-year-family.jpg',
+    hoverImageClassName: 'object-contain p-3 pb-10',
+  },
+  {
     id: 'thermos',
     kind: 'type',
     type: 'thermos',

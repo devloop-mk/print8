@@ -209,13 +209,24 @@ export function ProductDetail({ productId }: { productId: string }) {
             ) : null}
 
             {isUpload ? (
-              <Link
-                href={paths.custom}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 py-3 text-base font-medium text-white transition hover:bg-brand-700 sm:w-auto"
-              >
-                <Upload className="h-5 w-5" />
-                {td('uploadCta')}
-              </Link>
+              <div className="flex w-full flex-col gap-3 sm:max-w-sm">
+                <Link
+                  href={paths.custom}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 py-3 text-base font-medium text-white transition hover:bg-brand-700"
+                >
+                  <Upload className="h-5 w-5" />
+                  {td('uploadCta')}
+                </Link>
+                {offering.hasPremade ? (
+                  <Link
+                    href={readyDesignsHref}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-ink-200 bg-white px-6 py-3 text-base font-medium text-ink-800 transition hover:border-brand-300 hover:bg-brand-50"
+                  >
+                    <Sparkles className="h-5 w-5" />
+                    {td('viewReadyDesigns')}
+                  </Link>
+                ) : null}
+              </div>
             ) : null}
 
             {!isUpload ? (
@@ -237,13 +248,24 @@ export function ProductDetail({ productId }: { productId: string }) {
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-200 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="mx-auto max-w-lg">
           {isUpload ? (
-            <Link
-              href={paths.custom}
-              className="inline-flex w-full min-h-[3rem] items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 py-3 text-base font-medium text-white transition hover:bg-brand-700"
-            >
-              <Upload className="h-5 w-5" aria-hidden />
-              {td('uploadCta')}
-            </Link>
+            <div className="flex flex-col gap-2">
+              <Link
+                href={paths.custom}
+                className="inline-flex w-full min-h-[3rem] items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 py-3 text-base font-medium text-white transition hover:bg-brand-700"
+              >
+                <Upload className="h-5 w-5" aria-hidden />
+                {td('uploadCta')}
+              </Link>
+              {offering.hasPremade ? (
+                <Link
+                  href={readyDesignsHref}
+                  className="inline-flex w-full min-h-[3rem] items-center justify-center gap-2 rounded-lg border border-ink-200 bg-white px-6 py-3 text-base font-medium text-ink-800 transition hover:bg-ink-50"
+                >
+                  <Sparkles className="h-5 w-5" aria-hidden />
+                  {td('viewReadyDesigns')}
+                </Link>
+              ) : null}
+            </div>
           ) : offering.hasPremade ? (
             <div className="grid min-w-0 grid-cols-2 gap-2">
               <Link

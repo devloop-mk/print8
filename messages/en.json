@@ -2919,6 +2919,9 @@
     "saleBadge": "Sale",
     "designs": {
       "mugDesign1": "Mug design 1",
+      "photoStoneHappyNewYearFamily": "Happy New Year 2027 — family",
+      "photoStoneMirBozji": "Peace of God, Christ is born",
+      "photoStoneHappyNewYearFireplace": "Happy New Year 2027 — fireplace",
       "mugCoffeeBear": "Start your day with coffee",
       "mugQualityOrganic": "Quality organic food",
       "mugPortraitRed": "Color portrait",
@@ -3013,6 +3016,7 @@
       "backToType": "Back to {type}",
       "addToCart": "Add to cart",
       "customizeButton": "Customize design",
+      "createOwnDesign": "Create your own design",
       "sideSwitcherLabel": "Preview side",
       "productSpecs": "Product details",
       "material": "Material",
@@ -3109,6 +3113,7 @@
       "textDesigns": "Text designs",
       "textDesignsHint": "Macedonian phrases with a spot for your photo — edit the text and upload a picture.",
       "customizeDesign": "Customize this design",
+      "createOwnDesign": "Create your own design",
       "customizeWithPhoto": "Add your photo",
       "orderWithDesign": "Order with this design",
       "backToProduct": "Back to product",
@@ -3122,6 +3127,7 @@
       "magnetUploadCta": "Upload image & order",
       "uploadDescription": "Upload your photo — we print it on this product. You can crop the image before ordering.",
       "uploadCta": "Upload image & order",
+      "viewReadyDesigns": "See ready-made designs",
       "productDescriptions": {
         "hoodieFleece": "Triple-yarn combed fleece, 320 g/m². Print is included in the price."
       },
