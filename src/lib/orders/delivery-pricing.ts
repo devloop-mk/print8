@@ -1,5 +1,5 @@
 export const FREE_DELIVERY_THRESHOLD_MKD = 3000;
-export const CARGO_DELIVERY_FEE_MKD = 160;
+export const CARGO_DELIVERY_FEE_MKD = 190;
 
 export type DeliveryFulfillmentMethod = 'cargo' | 'pickup';
 
