@@ -14,6 +14,7 @@ import {
   Megaphone,
   TicketPercent,
   ListOrdered,
+  ClipboardList,
 } from 'lucide-react';
 import { adminStrings } from '@/lib/admin/strings';
 import { cn } from '@/lib/utils';
@@ -31,6 +32,12 @@ const NAV_ITEMS = [
     href: '/admin/orders',
     label: adminStrings.orders,
     icon: Package,
+    exact: false,
+  },
+  {
+    href: '/admin/internal-orders',
+    label: 'Интерни нарачки',
+    icon: ClipboardList,
     exact: false,
   },
   {

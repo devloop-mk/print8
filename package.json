@@ -46,6 +46,8 @@
     "install:kids-tshirt-mockups": "node scripts/install-kids-tshirt-mockups.mjs",
     "db:migrate:home-trending": "node scripts/apply-cms-home-trending-migration.mjs",
     "db:migrate:product-visibility": "node scripts/apply-product-visibility-migration.mjs",
+    "db:migrate:internal-orders": "node scripts/apply-internal-orders-migration.mjs",
+    "db:migrate:base-schema": "node scripts/apply-base-schema.mjs",
     "build:puzzle-mockups": "node scripts/build-puzzle-lifestyle-mockups.mjs",
     "check:messages": "node scripts/check-messages.mjs",
     "configure:r2-cors": "node scripts/configure-r2-cors.mjs",
