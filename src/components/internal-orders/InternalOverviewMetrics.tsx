@@ -32,7 +32,7 @@ const CARDS: Array<{
   {
     key: 'productionInProgress',
     label: 'Во печатење',
-    href: '/admin/internal-orders/orders?pipeline=design_ready',
+    href: '/admin/internal-orders/orders?pipeline=printed',
   },
   {
     key: 'readyForPacking',

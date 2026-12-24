@@ -84,7 +84,7 @@ export function InternalOrdersPeriodStats({ stats, paramKeys }: Props) {
           <p className="mt-1 text-2xl font-semibold tabular-nums text-ink-900">
             {formatPrice(stats.revenueMkd, 'mk')}
           </p>
-          <p className="text-xs text-ink-400">без откажани нарачки</p>
+          <p className="text-xs text-ink-400">без карго и откажани нарачки</p>
         </div>
       </div>
     </div>

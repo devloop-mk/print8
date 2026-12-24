@@ -11,6 +11,26 @@ export function initialDesignStatus(designNotRequired?: boolean): InternalDesign
   return designNotRequired ? 'not_required' : 'not_started';
 }
 
+function itemHasDesignBrief(item: InternalOrderItemInput): boolean {
+  const text = [item.designInstructions, item.itemNotes]
+    .map((s) => s?.trim() ?? '')
+    .filter(Boolean)
+    .join(' ');
+  return text.length > 0;
+}
+
+/** Text instructions or order-level design files count as a received brief. */
+export function initialDesignStatusForItem(
+  item: InternalOrderItemInput,
+  options?: { orderHasDesignAttachments?: boolean },
+): InternalDesignStatus {
+  if (item.designNotRequired) return 'not_required';
+  if (itemHasDesignBrief(item) || options?.orderHasDesignAttachments) {
+    return 'in_progress';
+  }
+  return 'not_started';
+}
+
 export function initialProductionStatus(
   designStatus: InternalDesignStatus,
 ): InternalProductionStatus {
@@ -24,10 +44,20 @@ export function initialProductionStatus(
 export function designStatusOnItemEdit(
   input: InternalOrderItemInput,
   existing: InternalOrderItemRecord | undefined,
+  options?: { orderHasDesignAttachments?: boolean },
 ): InternalDesignStatus {
   if (input.designNotRequired) return 'not_required';
-  if (!existing) return initialDesignStatus(false);
-  if (existing.designStatus === 'not_required') return 'not_started';
+  const briefReceived =
+    itemHasDesignBrief(input) || Boolean(options?.orderHasDesignAttachments);
+  if (!existing) {
+    return initialDesignStatusForItem(input, options);
+  }
+  if (existing.designStatus === 'not_required' && !input.designNotRequired) {
+    return initialDesignStatusForItem(input, options);
+  }
+  if (briefReceived && existing.designStatus === 'not_started') {
+    return 'in_progress';
+  }
   return existing.designStatus;
 }
 

@@ -426,10 +426,22 @@ export const db = {
     },
 
     async listForMetrics(): Promise<OrderMetricsRow[]> {
-      const { data, error } = await getSupabaseAdmin()
+      const withShipping = await getSupabaseAdmin()
         .from('orders')
         .select('status, locale, total_amount, shipping_amount, created_at, items')
         .order('created_at', { ascending: false });
+
+      let data = withShipping.data;
+      let error = withShipping.error;
+
+      if (error?.message?.includes('shipping_amount')) {
+        const fallback = await getSupabaseAdmin()
+          .from('orders')
+          .select('status, locale, total_amount, created_at, items')
+          .order('created_at', { ascending: false });
+        data = fallback.data;
+        error = fallback.error;
+      }
 
       if (error) throw new Error(error.message);
 

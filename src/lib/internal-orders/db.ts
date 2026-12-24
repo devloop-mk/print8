@@ -2,11 +2,11 @@ import 'server-only';
 
 import { nanoid } from 'nanoid';
 import { getSupabaseAdmin, formatSupabaseError } from '@/lib/supabase/client';
-import { computeOrderTotals, lineTotal } from './money';
+import { computeOrderTotals, internalOrderProductRevenueMkd, lineTotal } from './money';
 import {
   deriveLifecycleStatus,
   designStatusOnItemEdit,
-  initialDesignStatus,
+  initialDesignStatusForItem,
   initialProductionStatus,
   itemProductionComplete,
   itemReadyForProduction,
@@ -203,10 +203,14 @@ async function upsertCustomerFromPayload(
   return id;
 }
 
-function buildItemRows(orderId: string, items: InternalOrderItemInput[]) {
+function buildItemRows(
+  orderId: string,
+  items: InternalOrderItemInput[],
+  options?: { orderHasDesignAttachments?: boolean },
+) {
   const now = new Date().toISOString();
   return items.map((item, index) => {
-    const designStatus = initialDesignStatus(item.designNotRequired);
+    const designStatus = initialDesignStatusForItem(item, options);
     return {
       id: item.id || nanoid(),
       order_id: orderId,
@@ -624,7 +628,10 @@ export async function submitInternalOrder(
     throw new Error(formatSupabaseError(orderError));
   }
 
-  const itemRows = buildItemRows(orderId, payload.items);
+  const orderHasDesignAttachments = (payload.pendingAttachments?.length ?? 0) > 0;
+  const itemRows = buildItemRows(orderId, payload.items, {
+    orderHasDesignAttachments,
+  });
   if (itemRows.length > 0) {
     const { error: itemsError } = await supabase.from('internal_order_items').insert(itemRows);
     if (itemsError) {
@@ -657,9 +664,10 @@ function itemRowFromInput(
   index: number,
   existing: InternalOrderItemRecord | undefined,
   now: string,
+  options?: { orderHasDesignAttachments?: boolean },
 ): Record<string, unknown> {
   const id = item.id || nanoid();
-  const designStatus = designStatusOnItemEdit(item, existing);
+  const designStatus = designStatusOnItemEdit(item, existing, options);
   const productionStatus =
     existing && existing.designStatus === designStatus
       ? existing.productionStatus
@@ -737,12 +745,23 @@ export async function updateInternalOrder(
     throw new Error(formatSupabaseError(orderError));
   }
 
+  const existingAttachments = await listOrderAttachments(orderId);
+  const orderHasDesignAttachments =
+    (payload.pendingAttachments?.length ?? 0) > 0 || existingAttachments.length > 0;
+
   const keptIds = new Set<string>();
   for (let index = 0; index < payload.items.length; index += 1) {
     const item = payload.items[index];
     const itemId = item.id || nanoid();
     const prev = existingItemsById.get(itemId);
-    const row = itemRowFromInput(orderId, { ...item, id: itemId }, index, prev, now);
+    const row = itemRowFromInput(
+      orderId,
+      { ...item, id: itemId },
+      index,
+      prev,
+      now,
+      { orderHasDesignAttachments },
+    );
     keptIds.add(itemId);
 
     if (prev) {
@@ -1075,7 +1094,7 @@ export async function getInternalOrderPeriodStats(
 
   let orderQuery = supabase
     .from('internal_orders')
-    .select('id, total_mkd')
+    .select('id, total_mkd, delivery_cost_mkd')
     .neq('lifecycle_status', 'cancelled');
 
   if (since) {
@@ -1090,7 +1109,13 @@ export async function getInternalOrderPeriodStats(
   const rows = orders ?? [];
   const orderIds = rows.map((row) => row.id as string);
   const revenueMkd = rows.reduce(
-    (sum, row) => sum + Number(row.total_mkd ?? 0),
+    (sum, row) =>
+      sum +
+      internalOrderProductRevenueMkd({
+        totalMkd: row.total_mkd != null ? Number(row.total_mkd) : null,
+        deliveryCostMkd:
+          row.delivery_cost_mkd != null ? Number(row.delivery_cost_mkd) : null,
+      }),
     0,
   );
 
@@ -1147,14 +1172,16 @@ export async function getOverviewMetrics(): Promise<InternalOverviewMetrics> {
     .gte('completed_at', todayStart);
 
   const { count: awaitingDesign } = await supabase
-    .from('internal_order_items')
+    .from('internal_orders')
     .select('*', { count: 'exact', head: true })
-    .eq('design_status', 'not_started');
+    .eq('pipeline_status', 'confirmed')
+    .neq('lifecycle_status', 'cancelled');
 
   const { count: designInProgress } = await supabase
     .from('internal_order_items')
-    .select('*', { count: 'exact', head: true })
-    .eq('design_status', 'in_progress');
+    .select('*, order:internal_orders!inner()', { count: 'exact', head: true })
+    .in('design_status', ['in_progress', 'waiting_info'])
+    .neq('order.lifecycle_status', 'cancelled');
 
   const { count: waitingApproval } = await supabase
     .from('internal_order_items')
@@ -1162,15 +1189,16 @@ export async function getOverviewMetrics(): Promise<InternalOverviewMetrics> {
     .eq('design_status', 'waiting_approval');
 
   const { count: readyForProduction } = await supabase
-    .from('internal_order_items')
+    .from('internal_orders')
     .select('*', { count: 'exact', head: true })
-    .in('design_status', ['approved', 'not_required'])
-    .eq('production_status', 'waiting');
+    .eq('pipeline_status', 'design_ready')
+    .neq('lifecycle_status', 'cancelled');
 
   const { count: productionInProgress } = await supabase
-    .from('internal_order_items')
+    .from('internal_orders')
     .select('*', { count: 'exact', head: true })
-    .in('production_status', ['in_progress', 'partial']);
+    .eq('pipeline_status', 'printed')
+    .neq('lifecycle_status', 'cancelled');
 
   const packingOrders = await listPackingOrders();
   const readyForPacking = packingOrders.filter(
