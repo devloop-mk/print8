@@ -237,7 +237,7 @@ export const adminStrings = {
     trafficByLocale: 'Собраќај по јазик',
     other: 'Друго',
     totalOrders: 'Вкупно нарачки',
-    revenue: 'Приход (без откажани)',
+    revenue: 'Приход (без карго и откажани)',
     thisMonth: 'Овој месец',
     averageOrder: 'Просечна нарачка',
     ordersCount: (n: number) => `${n} нарачки`,

@@ -90,6 +90,8 @@ export type InternalOrderDraftPayload = {
   customerId?: string | null;
   customerName: string;
   customerPhone?: string | null;
+  /** When true, order can be saved without a phone number. */
+  phoneNotRequired?: boolean;
   instagramUsername?: string | null;
   orderSource?: InternalOrderSource | null;
   deliveryMethod: InternalDeliveryMethod;

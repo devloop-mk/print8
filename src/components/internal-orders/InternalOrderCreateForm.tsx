@@ -20,7 +20,6 @@ import {
   InternalOrderFormAlert,
 } from '@/components/internal-orders/InternalOrderFieldError';
 import { formatPrice } from '@/lib/utils';
-import { getProductById } from '@/lib/cart/product-cart';
 import { cn } from '@/lib/utils';
 import { InternalOrderDesignUpload } from '@/components/internal-orders/InternalOrderDesignUpload';
 import { InternalOrderCustomerPhoneLookup } from '@/components/internal-orders/InternalOrderCustomerPhoneLookup';
@@ -29,8 +28,6 @@ import type {
   InternalAttachmentKind,
   InternalOrderAttachmentView,
 } from '@/lib/internal-orders/types';
-
-export type CatalogOption = { id: string; label: string };
 
 function emptyItem(): InternalOrderItemInput {
   return {
@@ -50,6 +47,7 @@ const defaultPayload: InternalOrderDraftPayload = {
   priority: 'normal',
   paymentStatus: 'unpaid',
   manualSerial: null,
+  phoneNotRequired: false,
   items: [emptyItem()],
 };
 
@@ -64,14 +62,12 @@ function scrollToFirstField(fields: Record<string, string>) {
 }
 
 export function InternalOrderCreateForm({
-  catalogOptions,
   initialDraftId,
   initialPayload,
   editOrderId,
   editOrderNumber,
   initialAttachments = [],
 }: {
-  catalogOptions: CatalogOption[];
   initialDraftId?: string;
   initialPayload?: InternalOrderDraftPayload;
   /** When set, form updates an existing order instead of creating one. */
@@ -130,16 +126,6 @@ export function InternalOrderCreateForm({
       items: prev.items.length <= 1 ? prev.items : prev.items.filter((_, i) => i !== index),
     }));
     clearFieldError('items');
-  }
-
-  function applyCatalogProduct(index: number, productId: string) {
-    const product = getProductById(productId);
-    const label =
-      catalogOptions.find((o) => o.id === productId)?.label ?? product?.id ?? productId;
-    updateItem(index, {
-      catalogProductId: productId,
-      title: label,
-    });
   }
 
   async function saveDraft() {
@@ -285,49 +271,79 @@ export function InternalOrderCreateForm({
                 }}
               />
             </FieldLabel>
-            <FieldLabel
-              htmlFor="field-customerPhone"
-              label="Телефон *"
-              error={err('customerPhone')}
-            >
-              <input
-                id="field-customerPhone"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                placeholder="07X XXX XXX"
-                className={cn(inputBase, fieldErrorClass(Boolean(err('customerPhone'))))}
-                value={payload.customerPhone ?? ''}
-                aria-invalid={Boolean(err('customerPhone'))}
-                aria-describedby={err('customerPhone') ? 'err-customerPhone' : undefined}
-                onChange={(e) => {
-                  clearFieldError('customerPhone');
-                  const nextPhone = e.target.value;
-                  setPayload((prev) => ({
-                    ...prev,
-                    customerPhone: nextPhone,
-                    ...(prev.customerId ? { customerId: null } : {}),
-                  }));
-                }}
-              />
-            </FieldLabel>
-            <div className="sm:col-span-2">
-              <InternalOrderCustomerPhoneLookup
-                phone={payload.customerPhone ?? ''}
-                linkedCustomerId={payload.customerId}
-                onUseCustomer={(customer: InternalCustomerRecord) => {
-                  setPayload((prev) => ({
-                    ...prev,
-                    customerId: customer.id,
-                    customerName: customer.fullName,
-                    customerPhone: customer.phone ?? prev.customerPhone,
-                    instagramUsername: customer.instagramUsername ?? prev.instagramUsername,
-                  }));
-                  clearFieldError('customerName', 'customerPhone');
-                }}
-                onClearLink={() => setPayload((prev) => ({ ...prev, customerId: null }))}
-              />
+            <div>
+              <FieldLabel
+                htmlFor="field-customerPhone"
+                label={payload.phoneNotRequired ? 'Телефон' : 'Телефон *'}
+                error={err('customerPhone')}
+              >
+                <input
+                  id="field-customerPhone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="07X XXX XXX"
+                  disabled={Boolean(payload.phoneNotRequired)}
+                  className={cn(
+                    inputBase,
+                    fieldErrorClass(Boolean(err('customerPhone'))),
+                    payload.phoneNotRequired && 'opacity-60',
+                  )}
+                  value={payload.customerPhone ?? ''}
+                  aria-invalid={Boolean(err('customerPhone'))}
+                  aria-describedby={err('customerPhone') ? 'err-customerPhone' : undefined}
+                  onChange={(e) => {
+                    clearFieldError('customerPhone');
+                    const nextPhone = e.target.value;
+                    setPayload((prev) => ({
+                      ...prev,
+                      customerPhone: nextPhone,
+                      ...(prev.customerId ? { customerId: null } : {}),
+                    }));
+                  }}
+                />
+              </FieldLabel>
+              <label className="mt-2 flex cursor-pointer items-start gap-2 text-sm text-ink-700">
+                <input
+                  type="checkbox"
+                  className="mt-1 rounded border-ink-300"
+                  checked={Boolean(payload.phoneNotRequired)}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    clearFieldError('customerPhone');
+                    setPayload((prev) => ({
+                      ...prev,
+                      phoneNotRequired: checked,
+                      ...(checked
+                        ? { customerPhone: null, customerId: null }
+                        : {}),
+                    }));
+                  }}
+                />
+                <span>Без телефон (нарачката може да се зачува без број)</span>
+              </label>
             </div>
+            {!payload.phoneNotRequired ? (
+              <div className="sm:col-span-2">
+                <InternalOrderCustomerPhoneLookup
+                  phone={payload.customerPhone ?? ''}
+                  linkedCustomerId={payload.customerId}
+                  onUseCustomer={(customer: InternalCustomerRecord) => {
+                    setPayload((prev) => ({
+                      ...prev,
+                      customerId: customer.id,
+                      customerName: customer.fullName,
+                      customerPhone: customer.phone ?? prev.customerPhone,
+                      instagramUsername:
+                        customer.instagramUsername ?? prev.instagramUsername,
+                      phoneNotRequired: false,
+                    }));
+                    clearFieldError('customerName', 'customerPhone');
+                  }}
+                  onClearLink={() => setPayload((prev) => ({ ...prev, customerId: null }))}
+                />
+              </div>
+            ) : null}
             <label className="block text-sm">
               <span className="text-ink-600">Instagram</span>
               <input
@@ -553,31 +569,10 @@ export function InternalOrderCreateForm({
               )}
             >
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <label className="block text-sm sm:col-span-2">
-                  <span className="text-ink-600">Каталог (по избор)</span>
-                  <input
-                    list={`catalog-${item.id}`}
-                    className={inputBase}
-                    placeholder="Пребарај производ…"
-                    onChange={(e) => {
-                      const match = catalogOptions.find(
-                        (o) =>
-                          o.label.toLowerCase() === e.target.value.toLowerCase() ||
-                          o.id === e.target.value,
-                      );
-                      if (match) applyCatalogProduct(index, match.id);
-                    }}
-                  />
-                  <datalist id={`catalog-${item.id}`}>
-                    {catalogOptions.slice(0, 200).map((o) => (
-                      <option key={o.id} value={o.label} />
-                    ))}
-                  </datalist>
-                </label>
                 <FieldLabel
                   htmlFor={`field-items-${index}-title`}
                   label="Назив *"
-                  className="sm:col-span-2"
+                  className="sm:col-span-2 lg:col-span-4"
                   error={err(`items.${index}.title`)}
                 >
                   <input

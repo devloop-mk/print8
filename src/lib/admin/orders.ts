@@ -50,6 +50,18 @@ function startOfMonth(date = new Date()) {
   return new Date(date.getFullYear(), date.getMonth(), 1);
 }
 
+/** Merchandise total paid (excludes cargo / delivery fee). */
+function orderMerchandiseRevenue(order: {
+  totalAmount: number;
+  shippingAmount: number | null;
+}): number {
+  const shipping = order.shippingAmount ?? 0;
+  if (!Number.isFinite(shipping) || shipping <= 0) {
+    return order.totalAmount;
+  }
+  return Math.max(0, order.totalAmount - shipping);
+}
+
 export async function listAdminOrders(options?: {
   status?: OrderStatus | 'all';
   sort?: OrderSort;
@@ -192,11 +204,12 @@ export async function getAdminMetrics(): Promise<AdminMetrics> {
     if (createdAt >= monthStart) metrics.ordersThisMonth += 1;
 
     if (order.status !== 'cancelled') {
-      metrics.totalRevenue += order.totalAmount;
-      revenueSum += order.totalAmount;
+      const merchandise = orderMerchandiseRevenue(order);
+      metrics.totalRevenue += merchandise;
+      revenueSum += merchandise;
       revenueEligible += 1;
       if (createdAt >= monthStart) {
-        metrics.revenueThisMonth += order.totalAmount;
+        metrics.revenueThisMonth += merchandise;
       }
     }
 

@@ -1,4 +1,3 @@
-import { products } from '@/lib/data/catalog';
 import { InternalOrderCreateForm } from '@/components/internal-orders/InternalOrderCreateForm';
 import { internalOrderLabels } from '@/lib/internal-orders/labels';
 import { nanoid } from 'nanoid';
@@ -11,11 +10,6 @@ export default async function InternalOrderNewPage({
   searchParams: Promise<{ customerId?: string }>;
 }) {
   const { customerId } = await searchParams;
-  const catalogOptions = products.map((p) => ({
-    id: p.id,
-    label: p.id.replace(/-/g, ' '),
-  }));
-
   let initialPayload: InternalOrderDraftPayload | undefined;
   if (customerId) {
     const customer = await getCustomerById(customerId);
@@ -39,10 +33,7 @@ export default async function InternalOrderNewPage({
       <h1 className="text-xl font-semibold text-ink-900">
         {internalOrderLabels.createOrder}
       </h1>
-      <InternalOrderCreateForm
-        catalogOptions={catalogOptions}
-        initialPayload={initialPayload}
-      />
+      <InternalOrderCreateForm initialPayload={initialPayload} />
     </div>
   );
 }

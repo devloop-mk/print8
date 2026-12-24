@@ -10,6 +10,7 @@ export function internalOrderToDraftPayload(
     customerId: order.customerId,
     customerName: order.customerName,
     customerPhone: order.customerPhone ?? '',
+    phoneNotRequired: !order.customerPhone?.trim(),
     instagramUsername: order.instagramUsername ?? '',
     orderSource: order.orderSource,
     deliveryMethod: order.deliveryMethod,

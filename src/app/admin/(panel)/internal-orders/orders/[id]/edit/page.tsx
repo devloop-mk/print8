@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { products } from '@/lib/data/catalog';
 import { getInternalOrder } from '@/lib/internal-orders/db';
 import { internalOrderToDraftPayload } from '@/lib/internal-orders/order-form';
 import { InternalOrderCreateForm } from '@/components/internal-orders/InternalOrderCreateForm';
@@ -19,11 +18,6 @@ export default async function InternalOrderEditPage({
   }
   if (!order) notFound();
 
-  const catalogOptions = products.map((p) => ({
-    id: p.id,
-    label: p.id.replace(/-/g, ' '),
-  }));
-
   return (
     <div className="space-y-4">
       <p className="text-sm text-ink-500">
@@ -33,7 +27,6 @@ export default async function InternalOrderEditPage({
       </p>
       <h1 className="text-xl font-semibold text-ink-900">Уреди нарачка</h1>
       <InternalOrderCreateForm
-        catalogOptions={catalogOptions}
         initialPayload={internalOrderToDraftPayload(order)}
         editOrderId={order.id}
         editOrderNumber={order.orderNumber}

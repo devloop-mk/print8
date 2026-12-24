@@ -19,6 +19,7 @@ const baseOrderSchema = z.object({
   customerId: z.string().nullable().optional(),
   customerName: z.string(),
   customerPhone: z.string().nullable().optional(),
+  phoneNotRequired: z.boolean().optional(),
   instagramUsername: z.string().nullable().optional(),
   orderSource: z
     .enum(['instagram', 'facebook', 'phone', 'whatsapp', 'walk_in', 'other'])
@@ -70,13 +71,15 @@ export const internalOrderSubmitSchema = baseOrderSchema.superRefine((data, ctx)
     });
   }
 
-  const phoneDigits = (data.customerPhone ?? '').replace(/\D/g, '');
-  if (phoneDigits.length < 8) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: 'Внесете телефон со најмалку 8 цифри.',
-      path: ['customerPhone'],
-    });
+  if (!data.phoneNotRequired) {
+    const phoneDigits = (data.customerPhone ?? '').replace(/\D/g, '');
+    if (phoneDigits.length < 8) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Внесете телефон со најмалку 8 цифри, или штиклирајте „Без телефон“.',
+        path: ['customerPhone'],
+      });
+    }
   }
 
   if (data.deliveryMethod === 'cargo') {

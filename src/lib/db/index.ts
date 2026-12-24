@@ -179,6 +179,7 @@ export type OrderMetricsRow = {
   status: OrderStatus;
   locale: 'mk' | 'en';
   totalAmount: number;
+  shippingAmount: number | null;
   createdAt: string;
   /** Parsed once from DB jsonb; only `type` + `quantity` are used by metrics. */
   items: Array<{ type: 'service' | 'design' | 'product'; quantity: number }>;
@@ -188,6 +189,7 @@ type OrderMetricsDbRow = {
   status: OrderStatus;
   locale: 'mk' | 'en';
   total_amount: number;
+  shipping_amount?: number | string | null;
   created_at: string;
   items: unknown;
 };
@@ -214,6 +216,8 @@ function mapOrderMetricsRow(row: OrderMetricsDbRow): OrderMetricsRow {
     status: row.status,
     locale: row.locale,
     totalAmount: Number(row.total_amount),
+    shippingAmount:
+      row.shipping_amount == null ? null : Number(row.shipping_amount),
     createdAt: row.created_at,
     items,
   };
@@ -424,7 +428,7 @@ export const db = {
     async listForMetrics(): Promise<OrderMetricsRow[]> {
       const { data, error } = await getSupabaseAdmin()
         .from('orders')
-        .select('status, locale, total_amount, created_at, items')
+        .select('status, locale, total_amount, shipping_amount, created_at, items')
         .order('created_at', { ascending: false });
 
       if (error) throw new Error(error.message);
@@ -565,6 +569,42 @@ export const db = {
 
       if (error) throw new Error(error.message);
       return Boolean(data);
+    },
+
+    async countSince(since?: string) {
+      let query = getSupabaseAdmin()
+        .from('page_views')
+        .select('id', { count: 'exact', head: true });
+      if (since) {
+        query = query.gte('created_at', since);
+      }
+      const { count, error } = await query;
+      if (error) throw new Error(error.message);
+      return count ?? 0;
+    },
+
+    /** PostgREST returns at most 1000 rows per request — paginate for aggregates. */
+    async forEachSince<T extends string>(
+      since: string,
+      columns: T,
+      onBatch: (rows: Record<string, unknown>[]) => void,
+    ) {
+      const pageSize = 1000;
+      let from = 0;
+      for (;;) {
+        const { data, error } = await getSupabaseAdmin()
+          .from('page_views')
+          .select(columns)
+          .gte('created_at', since)
+          .order('created_at', { ascending: true })
+          .range(from, from + pageSize - 1);
+        if (error) throw new Error(error.message);
+        const batch = data ?? [];
+        if (batch.length === 0) break;
+        onBatch(batch as Record<string, unknown>[]);
+        if (batch.length < pageSize) break;
+        from += pageSize;
+      }
     },
 
     async listSince(since: string) {
