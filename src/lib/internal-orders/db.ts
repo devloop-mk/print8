@@ -361,7 +361,7 @@ export async function listInternalOrders(options?: {
   const to = from + pageSize - 1;
 
   const sortColumn = options?.sortColumn ?? 'submitted_at';
-  const ascending = (options?.sortDir ?? 'desc') === 'asc';
+  const ascending = (options?.sortDir ?? 'asc') === 'asc';
 
   let query = supabase
     .from('internal_orders')
