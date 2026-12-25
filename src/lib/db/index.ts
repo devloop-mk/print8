@@ -431,7 +431,7 @@ export const db = {
         .select('status, locale, total_amount, shipping_amount, created_at, items')
         .order('created_at', { ascending: false });
 
-      let data = withShipping.data;
+      let rows: OrderMetricsDbRow[] | null = withShipping.data as OrderMetricsDbRow[] | null;
       let error = withShipping.error;
 
       if (error?.message?.includes('shipping_amount')) {
@@ -439,13 +439,16 @@ export const db = {
           .from('orders')
           .select('status, locale, total_amount, created_at, items')
           .order('created_at', { ascending: false });
-        data = fallback.data;
         error = fallback.error;
+        rows = (fallback.data ?? []).map((row) => ({
+          ...(row as Omit<OrderMetricsDbRow, 'shipping_amount'>),
+          shipping_amount: null,
+        }));
       }
 
       if (error) throw new Error(error.message);
 
-      return ((data ?? []) as OrderMetricsDbRow[]).map(mapOrderMetricsRow);
+      return (rows ?? []).map(mapOrderMetricsRow);
     },
   },
 
