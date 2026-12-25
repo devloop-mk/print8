@@ -884,14 +884,39 @@ export async function listPackingOrders(): Promise<InternalOrderWithItems[]> {
     throw new Error(formatSupabaseError(error));
   }
 
+  const orderRows = orders ?? [];
+  if (orderRows.length === 0) {
+    return [];
+  }
+
+  const orderIds = orderRows.map((row) => row.id as string);
+  const { data: itemRows, error: itemsError } = await supabase
+    .from('internal_order_items')
+    .select('*')
+    .in('order_id', orderIds)
+    .order('sort_index');
+
+  if (itemsError) {
+    throw new Error(formatSupabaseError(itemsError));
+  }
+
+  const itemsByOrder = new Map<string, InternalOrderItemRecord[]>();
+  for (const row of itemRows ?? []) {
+    const orderId = row.order_id as string;
+    const mapped = mapItem(row as Record<string, unknown>);
+    const list = itemsByOrder.get(orderId) ?? [];
+    list.push(mapped);
+    itemsByOrder.set(orderId, list);
+  }
+
   const result: InternalOrderWithItems[] = [];
-  for (const row of orders ?? []) {
-    const order = await getInternalOrder(row.id as string);
-    if (!order) continue;
-    const allProduced = order.items.every(itemProductionComplete);
-    if (allProduced && order.items.length > 0) {
-      result.push(order);
+  for (const row of orderRows) {
+    const order = mapOrder(row as Record<string, unknown>);
+    const items = itemsByOrder.get(order.id) ?? [];
+    if (items.length === 0 || !items.every(itemProductionComplete)) {
+      continue;
     }
+    result.push({ ...order, items, attachments: [] });
   }
   return result;
 }
@@ -1102,29 +1127,145 @@ function submittedSinceForPeriod(
   return periodStartSkopjeIso(period);
 }
 
+async function supabaseExactCount(
+  run: (client: ReturnType<typeof getSupabaseAdmin>) => PromiseLike<{
+    count: number | null;
+    error: unknown;
+  }>,
+): Promise<number> {
+  const { count, error } = await run(getSupabaseAdmin());
+  if (error) {
+    throw new Error(formatSupabaseError(error));
+  }
+  return count ?? 0;
+}
+
+function itemRowProductionComplete(row: {
+  production_status: string;
+  production_qty_done: number;
+  quantity: number;
+}): boolean {
+  return (
+    row.production_status === 'completed' ||
+    Number(row.production_qty_done) >= Number(row.quantity)
+  );
+}
+
+/** Batch item check — same rules as listPackingOrders, without N+1 getInternalOrder. */
+async function getPackingOverviewCounts(): Promise<{
+  readyForPacking: number;
+  packed: number;
+}> {
+  const supabase = getSupabaseAdmin();
+
+  const [packed, candidatesRes] = await Promise.all([
+    supabaseExactCount((db) =>
+      db
+        .from('internal_orders')
+        .select('*', { count: 'exact', head: true })
+        .neq('lifecycle_status', 'cancelled')
+        .in('fulfillment_status', ['packed', 'ready_for_pickup', 'shipped']),
+    ),
+    supabase
+      .from('internal_orders')
+      .select('id, fulfillment_status')
+      .neq('lifecycle_status', 'cancelled')
+      .in('fulfillment_status', ['not_ready', 'ready_to_pack', 'packing']),
+  ]);
+
+  if (candidatesRes.error) {
+    throw new Error(formatSupabaseError(candidatesRes.error));
+  }
+
+  const candidates = candidatesRes.data ?? [];
+  if (candidates.length === 0) {
+    return { readyForPacking: 0, packed };
+  }
+
+  const orderIds = candidates.map((row) => row.id as string);
+  const { data: itemRows, error: itemsError } = await supabase
+    .from('internal_order_items')
+    .select('order_id, production_status, production_qty_done, quantity')
+    .in('order_id', orderIds);
+
+  if (itemsError) {
+    throw new Error(formatSupabaseError(itemsError));
+  }
+
+  type ProdRow = {
+    order_id: string;
+    production_status: string;
+    production_qty_done: number;
+    quantity: number;
+  };
+
+  const itemsByOrder = new Map<string, ProdRow[]>();
+  for (const row of itemRows ?? []) {
+    const prod = row as ProdRow;
+    const list = itemsByOrder.get(prod.order_id) ?? [];
+    list.push(prod);
+    itemsByOrder.set(prod.order_id, list);
+  }
+
+  let readyForPacking = 0;
+  for (const order of candidates) {
+    const items = itemsByOrder.get(order.id as string) ?? [];
+    if (items.length === 0 || !items.every(itemRowProductionComplete)) {
+      continue;
+    }
+    const status = order.fulfillment_status as string;
+    if (status === 'not_ready' || status === 'ready_to_pack') {
+      readyForPacking += 1;
+    }
+  }
+
+  return { readyForPacking, packed };
+}
+
 export async function getInternalOrderPeriodStats(
   period: InternalOrderStatsPeriod,
 ): Promise<InternalOrderPeriodStats> {
   const supabase = getSupabaseAdmin();
   const since = submittedSinceForPeriod(period);
 
-  let orderQuery = supabase
+  let orderCountQuery = supabase
     .from('internal_orders')
-    .select('id, total_mkd, delivery_cost_mkd')
+    .select('*', { count: 'exact', head: true })
     .neq('lifecycle_status', 'cancelled');
 
+  let revenueQuery = supabase
+    .from('internal_orders')
+    .select('total_mkd, delivery_cost_mkd')
+    .neq('lifecycle_status', 'cancelled');
+
+  let itemsQuery = supabase
+    .from('internal_order_items')
+    .select('quantity, order:internal_orders!inner(lifecycle_status, submitted_at)')
+    .neq('order.lifecycle_status', 'cancelled');
+
   if (since) {
-    orderQuery = orderQuery.gte('submitted_at', since);
+    orderCountQuery = orderCountQuery.gte('submitted_at', since);
+    revenueQuery = revenueQuery.gte('submitted_at', since);
+    itemsQuery = itemsQuery.gte('order.submitted_at', since);
   }
 
-  const { data: orders, error } = await orderQuery;
-  if (error) {
-    throw new Error(formatSupabaseError(error));
+  const [orderCountRes, revenueRes, itemsRes] = await Promise.all([
+    orderCountQuery,
+    revenueQuery,
+    itemsQuery,
+  ]);
+
+  if (orderCountRes.error) {
+    throw new Error(formatSupabaseError(orderCountRes.error));
+  }
+  if (revenueRes.error) {
+    throw new Error(formatSupabaseError(revenueRes.error));
+  }
+  if (itemsRes.error) {
+    throw new Error(formatSupabaseError(itemsRes.error));
   }
 
-  const rows = orders ?? [];
-  const orderIds = rows.map((row) => row.id as string);
-  const revenueMkd = rows.reduce(
+  const revenueMkd = (revenueRes.data ?? []).reduce(
     (sum, row) =>
       sum +
       internalOrderProductRevenueMkd({
@@ -1135,112 +1276,113 @@ export async function getInternalOrderPeriodStats(
     0,
   );
 
-  let productCount = 0;
-  if (orderIds.length > 0) {
-    const { data: items, error: itemsError } = await supabase
-      .from('internal_order_items')
-      .select('quantity')
-      .in('order_id', orderIds);
-
-    if (itemsError) {
-      throw new Error(formatSupabaseError(itemsError));
-    }
-
-    productCount = (items ?? []).reduce(
-      (sum, row) => sum + Number(row.quantity ?? 0),
-      0,
-    );
-  }
+  const productCount = (itemsRes.data ?? []).reduce(
+    (sum, row) => sum + Number(row.quantity ?? 0),
+    0,
+  );
 
   return {
     period,
-    orderCount: rows.length,
+    orderCount: orderCountRes.count ?? 0,
     productCount,
     revenueMkd: Math.round(revenueMkd),
   };
 }
 
-export async function getOverviewMetrics(): Promise<InternalOverviewMetrics> {
-  const supabase = getSupabaseAdmin();
-  const startOfTodaySkopje = () => {
-    const fmt = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Europe/Skopje',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    });
-    const [y, m, d] = fmt.format(new Date()).split('-');
-    return `${y}-${m}-${d}T00:00:00+01:00`;
-  };
+function startOfTodaySkopjeIso(): string {
+  const fmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Skopje',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  const [y, m, d] = fmt.format(new Date()).split('-');
+  return `${y}-${m}-${d}T00:00:00+01:00`;
+}
 
-  const todayStart = startOfTodaySkopje();
+export async function getOverviewMetrics(): Promise<InternalOverviewMetrics> {
+  const todayStart = startOfTodaySkopjeIso();
   const now = new Date().toISOString();
 
-  const { count: newToday } = await supabase
-    .from('internal_orders')
-    .select('*', { count: 'exact', head: true })
-    .gte('submitted_at', todayStart);
-
-  const { count: completedToday } = await supabase
-    .from('internal_orders')
-    .select('*', { count: 'exact', head: true })
-    .eq('lifecycle_status', 'completed')
-    .gte('completed_at', todayStart);
-
-  const { count: awaitingDesign } = await supabase
-    .from('internal_orders')
-    .select('*', { count: 'exact', head: true })
-    .eq('pipeline_status', 'confirmed')
-    .neq('lifecycle_status', 'cancelled');
-
-  const { count: designInProgress } = await supabase
-    .from('internal_order_items')
-    .select('*, order:internal_orders!inner()', { count: 'exact', head: true })
-    .in('design_status', ['in_progress', 'waiting_info'])
-    .neq('order.lifecycle_status', 'cancelled');
-
-  const { count: waitingApproval } = await supabase
-    .from('internal_order_items')
-    .select('*', { count: 'exact', head: true })
-    .eq('design_status', 'waiting_approval');
-
-  const { count: readyForProduction } = await supabase
-    .from('internal_orders')
-    .select('*', { count: 'exact', head: true })
-    .eq('pipeline_status', 'design_ready')
-    .neq('lifecycle_status', 'cancelled');
-
-  const { count: productionInProgress } = await supabase
-    .from('internal_orders')
-    .select('*', { count: 'exact', head: true })
-    .eq('pipeline_status', 'printed')
-    .neq('lifecycle_status', 'cancelled');
-
-  const packingOrders = await listPackingOrders();
-  const readyForPacking = packingOrders.filter(
-    (o) => o.fulfillmentStatus === 'not_ready' || o.fulfillmentStatus === 'ready_to_pack',
-  ).length;
-  const packed = packingOrders.filter((o) =>
-    ['packed', 'ready_for_pickup', 'shipped'].includes(o.fulfillmentStatus),
-  ).length;
-
-  const { count: overdue } = await supabase
-    .from('internal_orders')
-    .select('*', { count: 'exact', head: true })
-    .lt('deadline_at', now)
-    .neq('lifecycle_status', 'completed')
-    .neq('lifecycle_status', 'cancelled');
+  const [
+    newToday,
+    completedToday,
+    awaitingDesign,
+    designInProgress,
+    waitingApproval,
+    readyForProduction,
+    productionInProgress,
+    overdue,
+    packingCounts,
+  ] = await Promise.all([
+    supabaseExactCount((db) =>
+      db
+        .from('internal_orders')
+        .select('*', { count: 'exact', head: true })
+        .gte('submitted_at', todayStart),
+    ),
+    supabaseExactCount((db) =>
+      db
+        .from('internal_orders')
+        .select('*', { count: 'exact', head: true })
+        .eq('lifecycle_status', 'completed')
+        .gte('completed_at', todayStart),
+    ),
+    supabaseExactCount((db) =>
+      db
+        .from('internal_orders')
+        .select('*', { count: 'exact', head: true })
+        .eq('pipeline_status', 'confirmed')
+        .neq('lifecycle_status', 'cancelled'),
+    ),
+    supabaseExactCount((db) =>
+      db
+        .from('internal_order_items')
+        .select('*, order:internal_orders!inner()', { count: 'exact', head: true })
+        .in('design_status', ['in_progress', 'waiting_info'])
+        .neq('order.lifecycle_status', 'cancelled'),
+    ),
+    supabaseExactCount((db) =>
+      db
+        .from('internal_order_items')
+        .select('*', { count: 'exact', head: true })
+        .eq('design_status', 'waiting_approval'),
+    ),
+    supabaseExactCount((db) =>
+      db
+        .from('internal_orders')
+        .select('*', { count: 'exact', head: true })
+        .eq('pipeline_status', 'design_ready')
+        .neq('lifecycle_status', 'cancelled'),
+    ),
+    supabaseExactCount((db) =>
+      db
+        .from('internal_orders')
+        .select('*', { count: 'exact', head: true })
+        .eq('pipeline_status', 'printed')
+        .neq('lifecycle_status', 'cancelled'),
+    ),
+    supabaseExactCount((db) =>
+      db
+        .from('internal_orders')
+        .select('*', { count: 'exact', head: true })
+        .lt('deadline_at', now)
+        .neq('lifecycle_status', 'completed')
+        .neq('lifecycle_status', 'cancelled'),
+    ),
+    getPackingOverviewCounts(),
+  ]);
 
   return {
-    newToday: newToday ?? 0,
-    awaitingDesign: awaitingDesign ?? 0,
-    designInProgress: designInProgress ?? 0,
-    waitingApproval: waitingApproval ?? 0,
-    readyForProduction: readyForProduction ?? 0,
-    productionInProgress: productionInProgress ?? 0,
-    readyForPacking,
-    packed,
-    overdue: overdue ?? 0,
-    completedToday: completedToday ?? 0,
+    newToday,
+    awaitingDesign,
+    designInProgress,
+    waitingApproval,
+    readyForProduction,
+    productionInProgress,
+    readyForPacking: packingCounts.readyForPacking,
+    packed: packingCounts.packed,
+    overdue,
+    completedToday,
   };
 }
