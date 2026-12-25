@@ -45,7 +45,29 @@ export async function listOrderAttachments(
     .order('created_at', { ascending: true });
 
   if (error) {
-    throw new Error(formatSupabaseError(error));
+    const { data: plain, error: plainError } = await supabase
+      .from('internal_order_attachments')
+      .select(
+        'id, order_id, item_id, kind, uploaded_file_id, label, created_at',
+      )
+      .eq('order_id', orderId)
+      .order('created_at', { ascending: true });
+
+    if (plainError) {
+      throw new Error(formatSupabaseError(plainError));
+    }
+
+    return (plain ?? []).map((row) => ({
+      id: row.id as string,
+      orderId: row.order_id as string,
+      itemId: (row.item_id as string | null) ?? null,
+      kind: row.kind as InternalAttachmentKind,
+      uploadedFileId: row.uploaded_file_id as string,
+      label: (row.label as string | null) ?? null,
+      originalName: (row.label as string | null) ?? null,
+      mimeType: null,
+      createdAt: row.created_at as string,
+    }));
   }
 
   return (data ?? []).map((row) => {

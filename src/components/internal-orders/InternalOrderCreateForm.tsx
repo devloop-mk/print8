@@ -4,6 +4,10 @@ import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { nanoid } from 'nanoid';
 import { Button } from '@/components/ui/Button';
+import {
+  applyOrderLevelDesignInstructions,
+  sharedDesignTextFromItems,
+} from '@/lib/internal-orders/design-instructions';
 import { computeOrderTotals, lineTotal } from '@/lib/internal-orders/money';
 import type { InternalOrderDraftPayload, InternalOrderItemInput } from '@/lib/internal-orders/types';
 import { internalOrderLabels } from '@/lib/internal-orders/labels';
@@ -89,8 +93,23 @@ export function InternalOrderCreateForm({
   const [pendingAttachments, setPendingAttachments] = useState<
     Array<{ uploadedFileId: string; originalName: string; kind: InternalAttachmentKind }>
   >([]);
+  const [orderDesignText, setOrderDesignText] = useState(() =>
+    sharedDesignTextFromItems(initialPayload?.items ?? defaultPayload.items),
+  );
 
   const totals = useMemo(() => computeOrderTotals(payload), [payload]);
+
+  function payloadForSubmit(base: InternalOrderDraftPayload): InternalOrderDraftPayload {
+    const withDesign = applyOrderLevelDesignInstructions(base, orderDesignText);
+    return {
+      ...withDesign,
+      pendingAttachments: pendingAttachments.map((p) => ({
+        uploadedFileId: p.uploadedFileId,
+        kind: p.kind,
+        label: p.originalName,
+      })),
+    };
+  }
 
   function clearFieldError(...keys: string[]) {
     setFieldErrors((prev) => {
@@ -165,14 +184,7 @@ export function InternalOrderCreateForm({
     setFormSummary(null);
     setSuccessMessage(null);
 
-    const payloadWithFiles = {
-      ...payload,
-      pendingAttachments: pendingAttachments.map((p) => ({
-        uploadedFileId: p.uploadedFileId,
-        kind: p.kind,
-        label: p.originalName,
-      })),
-    };
+    const payloadWithFiles = payloadForSubmit(payload);
 
     const check = internalOrderSubmitSchema.safeParse(payloadWithFiles);
     if (!check.success) {
@@ -207,7 +219,9 @@ export function InternalOrderCreateForm({
     setFormSummary(null);
     setSuccessMessage(null);
 
-    const check = internalOrderSubmitSchema.safeParse(payload);
+    const check = internalOrderSubmitSchema.safeParse(
+      applyOrderLevelDesignInstructions(payload, orderDesignText),
+    );
     if (!check.success) {
       const fields = zodFieldsToRecord(check.error);
       setFieldErrors(fields);
@@ -644,10 +658,13 @@ export function InternalOrderCreateForm({
                 </p>
               </div>
               <label className="block text-sm">
-                <span className="text-ink-600">Дизајн инструкции</span>
+                <span className="text-ink-600">
+                  Дизајн инструкции (само за оваа ставка, опционално)
+                </span>
                 <textarea
                   className={inputBase}
                   rows={2}
+                  placeholder="Оставете празно ако го пополнивте текстот под „Дизајн · текст“ подолу"
                   value={item.designInstructions ?? ''}
                   onChange={(e) => updateItem(index, { designInstructions: e.target.value })}
                 />
@@ -670,9 +687,25 @@ export function InternalOrderCreateForm({
         </section>
 
         <section className="rounded-xl border border-amber-200 bg-amber-50/40 p-4 sm:p-6">
-          <h2 className="text-lg font-semibold text-ink-900">Дизајн · слики</h2>
-          <p className="mt-1 text-sm text-ink-600">
-            Прикачи референца или инструкција од клиентот (ќе се врзат при потврда).
+          <h2 className="text-lg font-semibold text-ink-900">Дизајн · текст и слики</h2>
+          <label className="mt-3 block text-sm">
+            <span className="font-medium text-ink-800">Текст за дизајн</span>
+            <span className="mt-0.5 block text-ink-600">
+              Опишете што треба да содржи дизајнот (за сите ставки, освен ако погоре имате
+              посебен текст по ставка).
+            </span>
+            <textarea
+              className={cn(inputBase, 'mt-2')}
+              rows={4}
+              value={orderDesignText}
+              onChange={(e) => {
+                setOrderDesignText(e.target.value);
+                setSuccessMessage(null);
+              }}
+            />
+          </label>
+          <p className="mt-4 text-sm text-ink-600">
+            Слики / PDF (референца од клиент) — не внесуваат текст, само фајл.
           </p>
           <div className="mt-4">
             {isEdit && editOrderId ? (

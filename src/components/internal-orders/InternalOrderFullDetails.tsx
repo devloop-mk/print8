@@ -5,6 +5,7 @@ import { internalOrderLabels } from '@/lib/internal-orders/labels';
 import { formatAdminDate } from '@/lib/admin/strings';
 import { formatPrice } from '@/lib/utils';
 import { InternalOrderDesignUpload } from '@/components/internal-orders/InternalOrderDesignUpload';
+import { itemDesignBrief } from '@/lib/internal-orders/design-instructions';
 
 function DetailRow({ label, value }: { label: string; value: ReactNode }) {
   if (value == null || value === '' || value === '—') {
@@ -143,6 +144,45 @@ export function InternalOrderFullDetails({ order }: { order: InternalOrderWithIt
         />
       </Section>
 
+      <section className="rounded-xl border border-amber-200 bg-amber-50/25 p-4 sm:p-5 lg:col-span-2">
+        <h2 className="text-base font-semibold text-ink-900">Дизајн · текст инструкции</h2>
+        <p className="mt-1 text-sm text-ink-600">
+          Текст од формата при креирање (по ставка). Ако нема текст, проверете{' '}
+          <span className="font-medium">Уреди нарачка</span> и полето „Текст за дизајн“.
+        </p>
+        <ul className="mt-4 space-y-3">
+          {order.items.map((item) => {
+            const brief = itemDesignBrief(item);
+            return (
+              <li
+                key={item.id}
+                className="rounded-lg border border-amber-200/80 bg-white px-4 py-3"
+              >
+                <p className="font-medium text-ink-900">{item.title}</p>
+                <p className="mt-1 whitespace-pre-wrap text-sm text-ink-800">
+                  {brief ?? (
+                    <span className="text-ink-400">Нема внесено — уредете ја нарачката.</span>
+                  )}
+                </p>
+                {!item.designNotRequired && (
+                  <p className="mt-2 text-xs text-ink-500">
+                    Статус дизајн: {internalOrderLabels.designStatus[item.designStatus]}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        {order.internalNotes?.trim() ? (
+          <div className="mt-4 rounded-lg border border-ink-200 bg-white px-4 py-3">
+            <p className="text-sm font-medium text-ink-600">Внатрешни белешки (нарачка)</p>
+            <p className="mt-1 whitespace-pre-wrap text-sm text-ink-800">
+              {order.internalNotes.trim()}
+            </p>
+          </div>
+        ) : null}
+      </section>
+
       <section className="rounded-xl border border-ink-200 bg-white p-4 sm:p-5 lg:col-span-2">
         <h2 className="text-base font-semibold text-ink-900">Производи</h2>
         <h3 className="sr-only">Ставки</h3>
@@ -172,8 +212,8 @@ export function InternalOrderFullDetails({ order }: { order: InternalOrderWithIt
                   <td className="px-2 py-2 whitespace-nowrap">
                     {item.lineTotalMkd != null ? formatPrice(item.lineTotalMkd, 'mk') : '—'}
                   </td>
-                  <td className="max-w-[14rem] px-2 py-2 text-ink-600">
-                    {item.designInstructions ?? item.itemNotes ?? '—'}
+                  <td className="max-w-[14rem] px-2 py-2 text-ink-600 whitespace-pre-wrap">
+                    {itemDesignBrief(item) ?? '—'}
                   </td>
                 </tr>
               ))}
@@ -185,7 +225,8 @@ export function InternalOrderFullDetails({ order }: { order: InternalOrderWithIt
       <section className="rounded-xl border border-amber-200 bg-amber-50/30 p-4 sm:p-5 lg:col-span-2">
         <h2 className="text-base font-semibold text-ink-900">Дизајн · слики и прилози</h2>
         <p className="mt-1 text-sm text-ink-600">
-          Прикачи референца од клиент, готов дизајн или PDF за печатење.
+          Само слики или PDF — текст ставете го погоре („Дизајн · текст инструкции“ или при
+          уредување).
         </p>
         <div className="mt-4">
           <InternalOrderDesignUpload

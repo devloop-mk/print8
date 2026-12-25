@@ -59,10 +59,20 @@ export const supabase = new Proxy({} as SupabaseClient, {
   },
 });
 
-export function formatSupabaseError(error: unknown): string {
-  if (!(error instanceof Error)) return 'Unknown database error';
+function supabaseErrorMessage(error: unknown): string | null {
+  if (error instanceof Error) return error.message;
+  if (error && typeof error === 'object' && 'message' in error) {
+    const message = (error as { message: unknown }).message;
+    if (typeof message === 'string' && message.trim().length > 0) {
+      return message;
+    }
+  }
+  return null;
+}
 
-  const message = error.message;
+export function formatSupabaseError(error: unknown): string {
+  const message = supabaseErrorMessage(error);
+  if (!message) return 'Unknown database error';
 
   if (message.includes('fetch failed')) {
     return 'Cannot connect to Supabase. Check NEXT_PUBLIC_SUPABASE_URL and that your project is active (not paused).';
@@ -102,6 +112,18 @@ export function formatSupabaseError(error: unknown): string {
     message.includes('invalid input syntax for type integer')
   ) {
     return 'Database column types are wrong (IDs must be text, not bigint). Run supabase/reset-schema.sql in the Supabase SQL Editor.';
+  }
+  if (
+    message.includes('violates foreign key constraint') &&
+    message.includes('internal_staff')
+  ) {
+    return 'Избраниот вработен не постои во базата. На „Работи:“ изберете вработен од списокот (или исчистете го изборот) и обидете се повторно.';
+  }
+  if (
+    message.includes('violates foreign key constraint') &&
+    message.includes('uploaded_files')
+  ) {
+    return 'Прикачената датотека не е најдена во базата. Качете ја сликата повторно и зачувајте ја нарачката уште еднаш.';
   }
 
   return message;

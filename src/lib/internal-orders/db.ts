@@ -516,6 +516,21 @@ export async function deleteInternalOrder(id: string): Promise<void> {
   }
 }
 
+/** Drop stale localStorage staff ids so FK inserts do not fail mid-submit. */
+async function resolveStaffIdForWrite(
+  staffId: string | null | undefined,
+): Promise<string | null> {
+  if (!staffId) return null;
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('internal_staff')
+    .select('id')
+    .eq('id', staffId)
+    .maybeSingle();
+  if (error || !data) return null;
+  return staffId;
+}
+
 async function logActivity(
   orderId: string,
   action: string,
@@ -587,6 +602,7 @@ export async function submitInternalOrder(
   payload: InternalOrderDraftPayload,
   options?: { draftId?: string; staffId?: string | null },
 ): Promise<InternalOrderWithItems> {
+  const staffId = await resolveStaffIdForWrite(options?.staffId);
   const orderNumber = await allocateOrderNumber();
   const orderId = nanoid();
   const now = new Date().toISOString();
@@ -617,7 +633,7 @@ export async function submitInternalOrder(
     instagram_username: payload.instagramUsername?.trim() || null,
     internal_notes: payload.internalNotes?.trim() || null,
     manual_serial: normalizeManualSerial(payload.manualSerial),
-    created_by_staff_id: options?.staffId ?? null,
+    created_by_staff_id: staffId,
     submitted_at: now,
     created_at: now,
     updated_at: now,
@@ -644,10 +660,10 @@ export async function submitInternalOrder(
   }
 
   if (payload.pendingAttachments?.length) {
-    await linkOrderAttachments(orderId, payload.pendingAttachments, options?.staffId);
+    await linkOrderAttachments(orderId, payload.pendingAttachments, staffId);
   }
 
-  await logActivity(orderId, 'order_submitted', options?.staffId, {
+  await logActivity(orderId, 'order_submitted', staffId, {
     orderNumber,
   });
 
