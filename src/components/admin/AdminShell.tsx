@@ -84,9 +84,18 @@ const NAV_ITEMS = [
   },
 ];
 
+/** Wider main area for data-heavy internal order list (extra table columns). */
+function adminShellMaxWidthClass(pathname: string): string {
+  if (pathname === '/admin/internal-orders/orders') {
+    return 'max-w-[100rem]';
+  }
+  return 'max-w-7xl';
+}
+
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const shellMaxWidth = adminShellMaxWidthClass(pathname);
 
   async function handleLogout() {
     await fetch('/api/admin/logout', { method: 'POST' });
@@ -97,7 +106,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-ink-50">
       <NavigationProgress />
-      <div className="mx-auto flex min-h-screen max-w-7xl">
+      <div className={cn('mx-auto flex min-h-screen w-full', shellMaxWidth)}>
         <aside className="hidden w-56 shrink-0 border-r border-ink-200 bg-white px-3 py-5 lg:block xl:w-64 xl:px-4 xl:py-6">
           <div className="mb-8 px-2">
             <Logo className="mb-3 h-8" />
@@ -165,7 +174,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </button>
           </header>
 
-          <main className="flex-1 px-3 py-4 pb-24 md:px-6 md:py-6 md:pb-6 lg:px-8">
+          <main
+            className={cn(
+              'flex-1 px-3 py-4 pb-24 md:px-6 md:py-6 md:pb-6 lg:px-8',
+              pathname === '/admin/internal-orders/orders' && 'xl:px-10',
+            )}
+          >
             {children}
           </main>
 

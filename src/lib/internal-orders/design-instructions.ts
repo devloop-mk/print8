@@ -26,7 +26,10 @@ export function sharedDesignTextFromItems(items: InternalOrderItemInput[]): stri
   return texts.every((text) => text === first) ? first : '';
 }
 
-export function itemDesignBrief(item: InternalOrderItemInput): string | null {
+export function itemDesignBrief(item: {
+  designInstructions?: string | null;
+  itemNotes?: string | null;
+}): string | null {
   const text =
     item.designInstructions?.trim() || item.itemNotes?.trim() || '';
   return text.length > 0 ? text : null;

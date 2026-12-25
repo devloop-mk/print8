@@ -20,12 +20,15 @@ import {
   type InternalOrderStatsPeriod,
 } from './stats';
 import { linkOrderAttachments, listOrderAttachments } from './attachments';
+import { itemDesignBrief } from './design-instructions';
 import type {
   InternalActivityRecord,
   InternalCustomerRecord,
   InternalOrderDraftPayload,
   InternalOrderItemInput,
   InternalOrderItemRecord,
+  InternalOrderListEntry,
+  InternalOrderListLine,
   InternalOrderRecord,
   InternalOrderWithItems,
   InternalOverviewMetrics,
@@ -343,6 +346,86 @@ export async function listOrdersForCustomer(
   return (data ?? []).map((row) => mapOrder(row as Record<string, unknown>));
 }
 
+const INTERNAL_ORDER_SEARCH_COLUMNS = [
+  'order_number',
+  'manual_serial',
+  'customer_name',
+  'customer_phone',
+  'instagram_username',
+  'internal_notes',
+] as const;
+
+const INTERNAL_ORDER_ITEM_SEARCH_COLUMNS = [
+  'title',
+  'design_instructions',
+  'item_notes',
+] as const;
+
+async function internalOrderIdsMatchingSearch(search: string): Promise<string[]> {
+  const supabase = getSupabaseAdmin();
+  const orderOr = buildSupabaseIlikeOr([...INTERNAL_ORDER_SEARCH_COLUMNS], search);
+  const itemOr = buildSupabaseIlikeOr([...INTERNAL_ORDER_ITEM_SEARCH_COLUMNS], search);
+
+  const [orderHits, itemHits] = await Promise.all([
+    supabase.from('internal_orders').select('id').or(orderOr),
+    supabase.from('internal_order_items').select('order_id').or(itemOr),
+  ]);
+
+  if (orderHits.error) {
+    throw new Error(formatSupabaseError(orderHits.error));
+  }
+  if (itemHits.error) {
+    throw new Error(formatSupabaseError(itemHits.error));
+  }
+
+  const ids = new Set<string>();
+  for (const row of orderHits.data ?? []) {
+    ids.add(row.id as string);
+  }
+  for (const row of itemHits.data ?? []) {
+    ids.add(row.order_id as string);
+  }
+
+  return [...ids];
+}
+
+async function listLinesForOrders(
+  orderIds: string[],
+): Promise<Map<string, InternalOrderListLine[]>> {
+  const grouped = new Map<string, InternalOrderListLine[]>();
+  if (orderIds.length === 0) {
+    return grouped;
+  }
+
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from('internal_order_items')
+    .select('order_id, title, quantity, design_instructions, item_notes, sort_index')
+    .in('order_id', orderIds)
+    .order('sort_index');
+
+  if (error) {
+    throw new Error(formatSupabaseError(error));
+  }
+
+  for (const row of data ?? []) {
+    const orderId = row.order_id as string;
+    const line: InternalOrderListLine = {
+      title: (row.title as string).trim(),
+      quantity: Number(row.quantity),
+      designBrief: itemDesignBrief({
+        designInstructions: (row.design_instructions as string | null) ?? null,
+        itemNotes: (row.item_notes as string | null) ?? null,
+      }),
+    };
+    const list = grouped.get(orderId) ?? [];
+    list.push(line);
+    grouped.set(orderId, list);
+  }
+
+  return grouped;
+}
+
 export async function listInternalOrders(options?: {
   search?: string;
   page?: number;
@@ -353,7 +436,7 @@ export async function listInternalOrders(options?: {
   sortColumn?: InternalOrderSortColumn;
   sortDir?: InternalOrderSortDir;
   statsPeriod?: InternalOrderStatsPeriod;
-}): Promise<{ orders: InternalOrderRecord[]; total: number }> {
+}): Promise<{ orders: InternalOrderListEntry[]; total: number }> {
   const supabase = getSupabaseAdmin();
   const page = options?.page ?? 1;
   const pageSize = options?.pageSize ?? 30;
@@ -362,6 +445,16 @@ export async function listInternalOrders(options?: {
 
   const sortColumn = options?.sortColumn ?? 'submitted_at';
   const ascending = (options?.sortDir ?? 'asc') === 'asc';
+
+  const search = options?.search?.trim();
+  let searchOrderIds: string[] | null = null;
+  if (search) {
+    const matchedIds = await internalOrderIdsMatchingSearch(search);
+    if (matchedIds.length === 0) {
+      return { orders: [], total: 0 };
+    }
+    searchOrderIds = matchedIds;
+  }
 
   let query = supabase
     .from('internal_orders')
@@ -373,14 +466,8 @@ export async function listInternalOrders(options?: {
     .order('id', { ascending: true })
     .range(from, to);
 
-  const search = options?.search?.trim();
-  if (search) {
-    query = query.or(
-      buildSupabaseIlikeOr(
-        ['order_number', 'manual_serial', 'customer_name', 'customer_phone', 'instagram_username'],
-        search,
-      ),
-    );
+  if (searchOrderIds) {
+    query = query.in('id', searchOrderIds);
   }
 
   if (options?.lifecycle && options.lifecycle !== 'all') {
@@ -405,8 +492,14 @@ export async function listInternalOrders(options?: {
     throw new Error(formatSupabaseError(error));
   }
 
+  const orders = (data ?? []).map((row) => mapOrder(row as Record<string, unknown>));
+  const linesByOrder = await listLinesForOrders(orders.map((order) => order.id));
+
   return {
-    orders: (data ?? []).map((row) => mapOrder(row as Record<string, unknown>)),
+    orders: orders.map((order) => ({
+      ...order,
+      lines: linesByOrder.get(order.id) ?? [],
+    })),
     total: count ?? 0,
   };
 }

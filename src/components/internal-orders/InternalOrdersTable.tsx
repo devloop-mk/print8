@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { Fragment } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTransition } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
-import type { InternalOrderRecord } from '@/lib/internal-orders/types';
+import type { InternalOrderListEntry, InternalOrderListLine } from '@/lib/internal-orders/types';
 import { internalOrderLabels } from '@/lib/internal-orders/labels';
 import {
   parseInternalOrderSort,
@@ -35,8 +36,13 @@ const COLUMNS: Array<{
   { id: 'submitted_at', label: 'Поднесена' },
 ];
 
+function formatProductLines(lines: InternalOrderListLine[]): string {
+  if (lines.length === 0) return '—';
+  return lines.map((line) => `${line.quantity}× ${line.title}`).join(', ');
+}
+
 type Props = {
-  orders: InternalOrderRecord[];
+  orders: InternalOrderListEntry[];
   total: number;
   loadError: string | null;
   stats: InternalOrderPeriodStats;
@@ -117,7 +123,7 @@ export function InternalOrdersTable({ orders, total, loadError, stats }: Props) 
           name="search"
           defaultValue={search}
           key={search}
-          placeholder="Број, име, телефон…"
+          placeholder="Број, клиент, производ, дизајн…"
           className="min-w-[16rem] flex-1 rounded-md border border-ink-300 px-3 py-2 text-sm"
         />
         <button
@@ -140,27 +146,39 @@ export function InternalOrdersTable({ orders, total, loadError, stats }: Props) 
           <thead className="border-b border-ink-200 bg-ink-50 text-ink-600">
             <tr>
               {COLUMNS.map((col) => (
-                <th key={col.id} className={cn('px-3 py-2 font-medium', col.className)}>
-                  <button
-                    type="button"
-                    onClick={() => onHeaderClick(col.id)}
-                    className={cn(
-                      'inline-flex w-full items-center gap-1.5 hover:text-ink-900',
-                      col.className?.includes('text-right') && 'justify-end',
-                      sortColumn === col.id && 'text-brand-800',
-                    )}
-                    aria-sort={
-                      sortColumn === col.id
-                        ? sortDir === 'asc'
-                          ? 'ascending'
-                          : 'descending'
-                        : 'none'
-                    }
-                  >
-                    <span>{col.label}</span>
-                    {sortIcon(col.id)}
-                  </button>
-                </th>
+                <Fragment key={col.id}>
+                  <th className={cn('px-3 py-2 font-medium', col.className)}>
+                    <button
+                      type="button"
+                      onClick={() => onHeaderClick(col.id)}
+                      className={cn(
+                        'inline-flex w-full items-center gap-1.5 hover:text-ink-900',
+                        col.className?.includes('text-right') && 'justify-end',
+                        sortColumn === col.id && 'text-brand-800',
+                      )}
+                      aria-sort={
+                        sortColumn === col.id
+                          ? sortDir === 'asc'
+                            ? 'ascending'
+                            : 'descending'
+                          : 'none'
+                      }
+                    >
+                      <span>{col.label}</span>
+                      {sortIcon(col.id)}
+                    </button>
+                  </th>
+                  {col.id === 'customer_name' ? (
+                    <>
+                      <th className="min-w-[10rem] px-3 py-2 font-medium text-ink-600">
+                        Производи
+                      </th>
+                      <th className="min-w-[12rem] max-w-[18rem] px-3 py-2 font-medium text-ink-600">
+                        Дизајн / персонализација
+                      </th>
+                    </>
+                  ) : null}
+                </Fragment>
               ))}
             </tr>
           </thead>
@@ -179,6 +197,37 @@ export function InternalOrdersTable({ orders, total, loadError, stats }: Props) 
                   {order.manualSerial ?? '—'}
                 </td>
                 <td className="px-3 py-2">{order.customerName}</td>
+                <td className="max-w-[14rem] px-3 py-2 align-top text-ink-800">
+                  {order.lines.length <= 1 ? (
+                    <span>{formatProductLines(order.lines)}</span>
+                  ) : (
+                    <ul className="list-none space-y-1">
+                      {order.lines.map((line, index) => (
+                        <li key={index}>
+                          {line.quantity}× {line.title}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </td>
+                <td className="max-w-[18rem] px-3 py-2 align-top text-ink-700">
+                  {order.lines.length === 0 ? (
+                    '—'
+                  ) : (
+                    <ul className="list-none space-y-1.5">
+                      {order.lines.map((line, index) => (
+                        <li key={index} className="whitespace-pre-wrap break-words">
+                          {order.lines.length > 1 && (
+                            <span className="font-medium text-ink-900">{line.title}: </span>
+                          )}
+                          {line.designBrief ?? (
+                            <span className="text-ink-400">—</span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </td>
                 <td className="px-3 py-2">
                   <InternalOrderPipelineBadge status={order.pipelineStatus} size="md" />
                 </td>
@@ -195,7 +244,7 @@ export function InternalOrdersTable({ orders, total, loadError, stats }: Props) 
             ))}
             {orders.length === 0 && !loadError && (
               <tr>
-                <td colSpan={7} className="px-3 py-8 text-center text-ink-500">
+                <td colSpan={9} className="px-3 py-8 text-center text-ink-500">
                   Нема интерни нарачки.
                 </td>
               </tr>

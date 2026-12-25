@@ -124,6 +124,17 @@ export type InternalOrderItemRecord = InternalOrderItemInput & {
   assignedDesignerStaffId: string | null;
 };
 
+/** One line on the internal orders list (product + customization text). */
+export type InternalOrderListLine = {
+  title: string;
+  quantity: number;
+  designBrief: string | null;
+};
+
+export type InternalOrderListEntry = InternalOrderRecord & {
+  lines: InternalOrderListLine[];
+};
+
 export type InternalOrderRecord = {
   id: string;
   orderNumber: string;
