@@ -32,6 +32,7 @@ export function InternalOrdersPeriodStats({ stats, paramKeys }: Props) {
     } else {
       params.set('period', String(period));
     }
+    params.delete('page');
     for (const key of paramKeys ?? ['sort', 'sortDir', 'search', 'pipeline', 'priority']) {
       const value = searchParams.get(key);
       if (value) params.set(key, value);

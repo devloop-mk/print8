@@ -26,6 +26,7 @@ export function InternalOrdersListFilters() {
         params.set(key, value);
       }
     }
+    params.delete('page');
     startTransition(() => {
       router.push(`/admin/internal-orders/orders?${params.toString()}`);
     });

@@ -21,6 +21,7 @@ import {
 } from './stats';
 import { linkOrderAttachments, listOrderAttachments } from './attachments';
 import { itemDesignBrief } from './design-instructions';
+import { INTERNAL_ORDERS_PAGE_SIZE } from './list-pagination';
 import type {
   InternalActivityRecord,
   InternalCustomerRecord,
@@ -439,12 +440,12 @@ export async function listInternalOrders(options?: {
 }): Promise<{ orders: InternalOrderListEntry[]; total: number }> {
   const supabase = getSupabaseAdmin();
   const page = options?.page ?? 1;
-  const pageSize = options?.pageSize ?? 30;
+  const pageSize = options?.pageSize ?? INTERNAL_ORDERS_PAGE_SIZE;
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
 
   const sortColumn = options?.sortColumn ?? 'submitted_at';
-  const ascending = (options?.sortDir ?? 'asc') === 'asc';
+  const ascending = (options?.sortDir ?? 'desc') === 'asc';
 
   const search = options?.search?.trim();
   let searchOrderIds: string[] | null = null;

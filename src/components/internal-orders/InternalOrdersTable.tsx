@@ -21,6 +21,12 @@ import { InternalOrdersPeriodStats } from '@/components/internal-orders/Internal
 import { InternalOrdersListFilters } from '@/components/internal-orders/InternalOrdersListFilters';
 import type { InternalOrderPeriodStats } from '@/lib/internal-orders/stats';
 import { parseInternalOrderStatsPeriod } from '@/lib/internal-orders/stats';
+import { CatalogPagination } from '@/components/catalog/CatalogPagination';
+import {
+  clampInternalOrderPage,
+  getInternalOrderPageCount,
+  INTERNAL_ORDERS_PAGE_SIZE,
+} from '@/lib/internal-orders/list-pagination';
 
 const COLUMNS: Array<{
   id: InternalOrderSortColumn;
@@ -44,11 +50,20 @@ function formatProductLines(lines: InternalOrderListLine[]): string {
 type Props = {
   orders: InternalOrderListEntry[];
   total: number;
+  page: number;
+  pageSize?: number;
   loadError: string | null;
   stats: InternalOrderPeriodStats;
 };
 
-export function InternalOrdersTable({ orders, total, loadError, stats }: Props) {
+export function InternalOrdersTable({
+  orders,
+  total,
+  page,
+  pageSize = INTERNAL_ORDERS_PAGE_SIZE,
+  loadError,
+  stats,
+}: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
@@ -60,15 +75,23 @@ export function InternalOrdersTable({ orders, total, loadError, stats }: Props) 
   );
 
   const statsPeriod = parseInternalOrderStatsPeriod(searchParams.get('period'));
+  const currentPage = clampInternalOrderPage(page, total, pageSize);
+  const totalPages = getInternalOrderPageCount(total, pageSize);
+  const rangeStart = total === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const rangeEnd = (currentPage - 1) * pageSize + orders.length;
 
   function pushParams(next: Record<string, string | undefined>) {
     const params = new URLSearchParams(searchParams.toString());
+    const touchesPage = Object.prototype.hasOwnProperty.call(next, 'page');
     for (const [key, value] of Object.entries(next)) {
       if (value == null || value === '') {
         params.delete(key);
       } else {
         params.set(key, value);
       }
+    }
+    if (!touchesPage) {
+      params.delete('page');
     }
     if (statsPeriod !== 'all') {
       params.set('period', String(statsPeriod));
@@ -110,7 +133,10 @@ export function InternalOrdersTable({ orders, total, loadError, stats }: Props) 
       <div>
         <h1 className="text-xl font-semibold text-ink-900">{internalOrderLabels.allOrders}</h1>
         <p className="text-sm text-ink-500">
-          {total} нарачки во избраниот период (сортирање и пребарување подолу)
+          {total} нарачки во избраниот период
+          {total > 0 && totalPages > 1
+            ? ` · прикажани ${rangeStart}–${rangeEnd}`
+            : ''}
         </p>
       </div>
 
@@ -252,6 +278,19 @@ export function InternalOrdersTable({ orders, total, loadError, stats }: Props) 
           </tbody>
         </table>
       </div>
+
+      <CatalogPagination
+        page={currentPage}
+        totalItems={total}
+        pageSize={pageSize}
+        onPageChange={(nextPage) =>
+          pushParams({ page: nextPage <= 1 ? undefined : String(nextPage) })
+        }
+        previousLabel="Претходна"
+        nextLabel="Следна"
+        pageLabel={(current, pages) => `Страница ${current} од ${pages}`}
+        className="border-t-0 pt-2"
+      />
     </div>
   );
 }

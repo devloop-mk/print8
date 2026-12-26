@@ -6,6 +6,10 @@ import { parseInternalOrderPipelineFilter } from '@/lib/internal-orders/pipeline
 import { parseInternalOrderPriorityFilter } from '@/lib/internal-orders/list-filters';
 import { InternalOrdersTable } from '@/components/internal-orders/InternalOrdersTable';
 import { AdminPageLoading } from '@/components/admin/AdminPageLoading';
+import {
+  INTERNAL_ORDERS_PAGE_SIZE,
+  parseInternalOrderPage,
+} from '@/lib/internal-orders/list-pagination';
 
 export default async function InternalOrdersListPage({
   searchParams,
@@ -18,9 +22,11 @@ export default async function InternalOrdersListPage({
     period?: string;
     pipeline?: string;
     priority?: string;
+    page?: string;
   }>;
 }) {
   const params = await searchParams;
+  const page = parseInternalOrderPage(params.page);
   const { column, direction } = parseInternalOrderSort(params.sort, params.sortDir);
   const statsPeriod = parseInternalOrderStatsPeriod(params.period);
   const pipelineFilter = parseInternalOrderPipelineFilter(params.pipeline);
@@ -45,6 +51,8 @@ export default async function InternalOrdersListPage({
         sortColumn: column,
         sortDir: direction,
         statsPeriod,
+        page,
+        pageSize: INTERNAL_ORDERS_PAGE_SIZE,
       }),
       getInternalOrderPeriodStats(statsPeriod),
     ]);
@@ -57,6 +65,8 @@ export default async function InternalOrdersListPage({
       <InternalOrdersTable
         orders={orders.orders}
         total={orders.total}
+        page={page}
+        pageSize={INTERNAL_ORDERS_PAGE_SIZE}
         loadError={loadError}
         stats={stats}
       />

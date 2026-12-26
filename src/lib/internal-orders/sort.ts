@@ -13,7 +13,7 @@ export type InternalOrderSortColumn = (typeof INTERNAL_ORDER_SORT_COLUMNS)[numbe
 export type InternalOrderSortDir = 'asc' | 'desc';
 
 const DEFAULT_SORT: InternalOrderSortColumn = 'submitted_at';
-const DEFAULT_DIR: InternalOrderSortDir = 'asc';
+const DEFAULT_DIR: InternalOrderSortDir = 'desc';
 
 export function parseInternalOrderSort(
   sort?: string | null,
@@ -38,7 +38,7 @@ export function toggleSortDirection(
     return activeDir === 'asc' ? 'desc' : 'asc';
   }
   if (column === 'submitted_at') {
-    return 'asc';
+    return 'desc';
   }
   if (column === 'total_mkd') {
     return 'desc';
