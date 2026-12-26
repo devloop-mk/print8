@@ -209,13 +209,13 @@ async function upsertCustomerFromPayload(
 function buildItemRows(
   orderId: string,
   items: InternalOrderItemInput[],
-  options?: { orderHasDesignAttachments?: boolean },
+  options?: { orderHasDesignAttachments?: boolean; freshItemIds?: boolean },
 ) {
   const now = new Date().toISOString();
   return items.map((item, index) => {
     const designStatus = initialDesignStatusForItem(item, options);
     return {
-      id: item.id || nanoid(),
+      id: options?.freshItemIds ? nanoid() : item.id || nanoid(),
       order_id: orderId,
       sort_index: index,
       catalog_product_id: item.catalogProductId ?? null,
@@ -740,6 +740,7 @@ export async function submitInternalOrder(
   const orderHasDesignAttachments = (payload.pendingAttachments?.length ?? 0) > 0;
   const itemRows = buildItemRows(orderId, payload.items, {
     orderHasDesignAttachments,
+    freshItemIds: true,
   });
   if (itemRows.length > 0) {
     const { error: itemsError } = await supabase.from('internal_order_items').insert(itemRows);
@@ -775,7 +776,7 @@ function itemRowFromInput(
   now: string,
   options?: { orderHasDesignAttachments?: boolean },
 ): Record<string, unknown> {
-  const id = item.id || nanoid();
+  const id = existing ? (item.id || existing.id) : nanoid();
   const designStatus = designStatusOnItemEdit(item, existing, options);
   const productionStatus =
     existing && existing.designStatus === designStatus
@@ -861,8 +862,8 @@ export async function updateInternalOrder(
   const keptIds = new Set<string>();
   for (let index = 0; index < payload.items.length; index += 1) {
     const item = payload.items[index];
-    const itemId = item.id || nanoid();
-    const prev = existingItemsById.get(itemId);
+    const prev = item.id ? existingItemsById.get(item.id) : undefined;
+    const itemId = prev ? item.id! : nanoid();
     const row = itemRowFromInput(
       orderId,
       { ...item, id: itemId },

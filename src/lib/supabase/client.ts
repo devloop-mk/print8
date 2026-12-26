@@ -125,6 +125,12 @@ export function formatSupabaseError(error: unknown): string {
   ) {
     return 'Прикачената датотека не е најдена во базата. Качете ја сликата повторно и зачувајте ја нарачката уште еднаш.';
   }
+  if (
+    message.includes('duplicate key value violates unique constraint') &&
+    message.includes('internal_order_items_pkey')
+  ) {
+    return 'Конфликт на ставки при зачувување (дуплирање на идентификатор). Обновете ја страницата и обидете се повторно — ако проблемот остане, јавете се.';
+  }
 
   return message;
 }
